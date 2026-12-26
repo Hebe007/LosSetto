@@ -1,7 +1,7 @@
 # Los Setto - Assetto Corsa's physics in GTA V
 
-Drive GTA V's Los Santos with Assetto Corsa's physics: your wheel, force feedback and AC cars, among GTA's own
-traffic, police and pedestrians. Assetto Corsa (with Custom Shaders Patch) runs hidden and simulates the car on an
+Drive GTA V's Los Santos with Assetto Corsa's physics, force feedback and cars, among GTA's own traffic, police and
+pedestrians. Assetto Corsa (with Custom Shaders Patch) runs hidden and simulates the car on an
 invisible copy of GTA's roads, built on your PC from your own GTA V files. GTA shows the car and everything around
 it, and a GTA script makes the GTA car follow the AC car.
 

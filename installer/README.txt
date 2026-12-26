@@ -1,6 +1,6 @@
 Los Setto - GTA V x Assetto Corsa
 =================================
-Drive Assetto Corsa's physics (your wheel, force feedback, AC cars) through GTA V's world: its traffic, police,
+Drive Assetto Corsa's physics (force feedback, AC cars) through GTA V's world: its traffic, police,
 pedestrians and map. AC simulates the car on an invisible copy of GTA's roads; GTA shows it and everything around.
 
 You need
