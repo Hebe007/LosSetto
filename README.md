@@ -51,6 +51,7 @@ The full guide (keys, settings, every feature, after a GTA update): [docs/instal
 | Key | Does |
 |---|---|
 | F8 | link (or take over the GTA car you're in); again: unlink |
+| Shift+F8 | link with the GTA car that looks most like your AC car |
 | F6 | settings menu |
 | F5 | rewind a few seconds |
 | F9 | put the car back on its wheels here |
