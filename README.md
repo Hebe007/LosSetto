@@ -44,6 +44,11 @@ Follow the progress and the roadmap: https://hebe007.github.io/AC-X-GTA-PROGRESS
 3. Content Manager: track **gta_ls**, layout **lite**, any car, Practice. Run AC windowed or borderless.
 4. In AC, open the **GTA Link** app from the app sidebar. Start GTA V story mode and press **F8**.
 
+**The first time you use a GTA car**, it asks for the last number on that car's rev dial. That's the highest number
+printed on the dial, not the rev limit: 8 on a x1000 dial is 8000. Set it with Left/Right. If the needle isn't exactly
+on that number, move it with Up/Down. Enter saves it for that car, F6 skips it for now. Don't want the question? Turn
+off "Ask each new car's rev dial" in the F6 menu.
+
 The full guide (keys, settings, every feature, after a GTA update): [docs/install.md](docs/install.md) and
 `README.txt` in the zip. Uninstall from Windows Settings > Apps, or with `uninstall.bat`.
 
