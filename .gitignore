@@ -1,0 +1,15 @@
+build/
+work/
+*.kn5
+*.ybn.xml
+__pycache__/
+.pytest_cache/
+third_party/shv/
+!tools/surfacegen/tests/fixtures/*.ybn.xml
+Scripthook/
+third_party/CodeWalker/
+tools/gtaextract/bin/
+tools/gtaextract/obj/
+pkg/
+dist_py/
+build_py/

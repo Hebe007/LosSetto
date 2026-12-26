@@ -1,0 +1,4 @@
+# GTA V Enhanced versions Los Setto was tested on (GTA5_Enhanced.exe's file version: right-click it, Properties,
+# Details; the link message in GTA shows it too). One per line. The setup warns (and goes on) when the game is
+# newer than the newest here.
+1.0.1158.16   # December 2026, the user's Epic copy

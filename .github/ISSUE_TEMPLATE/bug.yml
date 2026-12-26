@@ -1,0 +1,35 @@
+name: Something is broken
+description: The setup stopped, a crash, a bad spot on the map, odd behaviour
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect? For a bad spot on the map, turn on the F7 diagnostics and write down the position.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [The setup, Starting or linking (F8), Driving, Crashes, Races or drift tracks, Police chase, Something else]
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: AC car and wheel (or controller)
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: GTA V (Steam, Epic or Rockstar), Custom Shaders Patch, and Los Setto's version.txt from the zip
+  - type: textarea
+    id: files
+    attributes:
+      label: Files and screenshots
+      description: >
+        Drag them in here. The setup writes %LOCALAPPDATA%\GtaAcLink\setup_log.txt, the game writes text files in
+        Documents\GtaAcLink. The setup log has folder names in it, so your Windows user name may be there: replace it
+        first if you don't want it public.

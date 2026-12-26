@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.20)
+project(gta_ac_merge CXX)
+# Static MSVC runtime: the .asi needs no Visual C++ redistributable.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_library(linkcommon common/link_math.cpp)
+target_include_directories(linkcommon PUBLIC common third_party)
+add_library(gtalogic gta/src/link_client.cpp gta/src/puppet.cpp gta/src/race.cpp gta/src/settings.cpp gta/src/drift.cpp gta/src/fuel.cpp gta/src/telemetry.cpp gta/src/pattern.cpp gta/src/pursuit.cpp gta/src/steer_scan.cpp gta/src/measured_steering.cpp gta/src/director.cpp gta/src/speed_fx.cpp gta/src/car_match.cpp gta/src/bump_log.cpp)
+target_include_directories(gtalogic PUBLIC gta/src)
+target_link_libraries(gtalogic PUBLIC linkcommon)
+# The GTA .asi (Windows, MSVC). It needs no ScriptHookV SDK: gta/shv declares the few ScriptHookV functions it uses
+# and the build makes ScriptHookV's import library from gta/shv/ScriptHookV.def.
+if(MSVC)
+  add_subdirectory(gta)
+endif()
+if(NOT WIN32 OR BUILD_TESTING)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

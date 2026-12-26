@@ -1,0 +1,13 @@
+find_package(Threads REQUIRED)
+foreach(t test_link_math test_seqlock test_link_client test_puppet test_race test_drift test_fuel test_telemetry test_pattern test_car_match test_bump_log)
+  add_executable(${t} ${t}.cpp)
+  target_link_libraries(${t} gtalogic Threads::Threads)
+  add_test(NAME ${t} COMMAND ${t})
+endforeach()
+if(WIN32)  # the Documents folder with a user name in other letters
+  add_executable(test_user_dir test_user_dir.cpp ../gta/src/user_dir.cpp)
+  target_include_directories(test_user_dir PRIVATE ../gta/src ../third_party)
+  target_compile_definitions(test_user_dir PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
+  target_link_libraries(test_user_dir shell32)
+  add_test(NAME test_user_dir COMMAND test_user_dir)
+endif()
