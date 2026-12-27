@@ -165,6 +165,11 @@ try {
     Check "and switched off" (@(Csp-Background $tk $cd).Count -eq 0)
     Check "free space is a number" ((Free-GB $t) -gt 0)
     Check "an incomplete download is noticed" ((Missing-Parts $t) -contains "gta\GtaAcLink.asi")
+    # the source code downloaded instead of the mod (GalantGuppie, 27 Dec): say so, with the link to the right file
+    $why = Incomplete-Why $PSScriptRoot @("gta\GtaAcLink.asi")
+    Check "the source code is recognised, with the right download" ($why -match "source code" -and $why -match "releases/latest/download/GtaAcLink\.zip")
+    $why = Incomplete-Why $t @("gta\GtaAcLink.asi")
+    Check "a half unzipped mod isn't called source code" ($why -notmatch "source code" -and $why -match "gta\\GtaAcLink\.asi" -and $why -match "virus scanner")
     $h = Source-Hash (Join-Path $PSScriptRoot "..\tools\gtaextract")
     Check "the reader's source has a fingerprint" ($h -match '^[0-9A-F]{16}$')
     Check "the setup and uninstaller are plain ASCII (Windows PowerShell 5.1)" (@(Get-ChildItem $PSScriptRoot -Filter *.ps1 | Where-Object { [IO.File]::ReadAllText($_.FullName) -match '[^\x00-\x7F]' }).Count -eq 0)

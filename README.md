@@ -42,7 +42,8 @@ tested yet: let us know how it goes!
 **New to modding these games?** First install Script Hook V and Custom Shaders Patch:
 [step by step](docs/install.md#first-what-los-setto-needs).
 
-1. Download `GtaAcLink.zip` from [Releases](../../releases) and unzip it anywhere.
+1. Download **[GtaAcLink.zip](https://github.com/Hebe007/LosSetto/releases/latest/download/GtaAcLink.zip)** (the newest version) and unzip all of it anywhere.
+   Don't use the green **Code** button or "Source code (zip)": that's the code, not the finished mod.
 2. Close GTA and Assetto Corsa, then double-click `setup.bat`. It finds both games (or asks), installs the GTA
    script and the AC app, and builds the invisible track from your own GTA V files (10-20 minutes; the first time it
    also downloads CodeWalker, which reads GTA's files, and, only for that step, Microsoft's .NET SDK).
@@ -58,7 +59,8 @@ The full guide (keys, settings, every feature, after a GTA update): [docs/instal
 `README.txt` in the zip. Uninstall from Windows Settings > Apps, or with `uninstall.bat`.
 
 ## Updating
-1. Download the new `GtaAcLink.zip` from [Releases](../../releases) and unzip it.
+1. Download the new [GtaAcLink.zip](https://github.com/Hebe007/LosSetto/releases/latest/download/GtaAcLink.zip) and unzip it.
+   What's new is under [Releases](../../releases).
 2. Close GTA and Assetto Corsa, then double-click its `setup.bat`.
 
 Your settings, routes and records stay. The track is only built again when that's needed; the setup asks first.

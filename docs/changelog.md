@@ -4,6 +4,8 @@ What changed for players, newest first, in plain words (usable for video descrip
 The technical details are in the git history.
 
 ## 27 December 2026
+- **Downloaded the wrong file? The setup says so now.** GitHub's green "Code" button gives you the source code, not the
+  finished mod. Its setup now tells you that, with the link to the right download, and the page links straight to the zip.
 - **v0.1.2 is out: the install guide named the wrong Script Hook V file.** GTA V Enhanced needs `ScriptHookV.dll` and `xinput1_4.dll`.
   The guide said `dinput8.dll`, which is for the older GTA V Legacy: on Enhanced no mod starts with only that one. The
   setup notices it now too and says which file to copy. Does Los Setto already work for you? Then you can skip this one.

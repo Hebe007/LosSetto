@@ -165,6 +165,14 @@ function Missing-Parts($Here) {
               "ac\GtaLink\manifest.ini", "tools\surfacegen\surfacegen.exe", "tools\gtaextract-src\GtaExtract.csproj")
     return @($need | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Here $_)) })
 }
+# What to tell the player when parts are missing. pack.ps1 is only in the source code, never in the player's zip: GitHub's
+# "Code" button and "Source code (zip)" have a setup.bat too, but not the finished mod
+function Incomplete-Why($Here, $Missing) {
+    if (Test-Path -LiteralPath (Join-Path $Here "pack.ps1")) {
+        return "this is the source code, not the mod itself. Download GtaAcLink.zip here: https://github.com/Hebe007/LosSetto/releases/latest/download/GtaAcLink.zip - unzip all of it into a new folder and run setup.bat in there"
+    }
+    return "this folder isn't complete ($($Missing -join ', ')). Unzip the whole GtaAcLink.zip and run setup.bat in there; if a virus scanner took a file, restore it there"
+}
 # One line for all of a folder's source files: changes when any of them does
 function Source-Hash($Dir) {
     $all = Get-ChildItem -LiteralPath $Dir -File | Sort-Object Name | ForEach-Object { $_.Name + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }

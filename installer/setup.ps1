@@ -53,7 +53,7 @@ Log "version $version, Windows $([Environment]::OSVersion.Version), PowerShell $
 
 $missing = @(Missing-Parts $here)
 if ($missing.Count -gt 0) {
-    Stop-Setup "this folder isn't complete ($($missing -join ', ')). Unzip the whole GtaAcLink.zip and run setup.bat in there; if a virus scanner took a file, restore it there"
+    Stop-Setup (Incomplete-Why $here $missing)
 }
 if (-not [Environment]::Is64BitOperatingSystem) { Stop-Setup "a 64-bit Windows is needed" }
 Get-ChildItem -LiteralPath $here -Recurse -File | Unblock-File -ErrorAction SilentlyContinue  # "came from the internet"
