@@ -121,15 +121,19 @@ Ok "Assetto Corsa: $AcDir"
 
 # ---- what the mod needs ----
 $todo = @()  # what's left for the player to do; said again at the end
-$loader = Asi-Loader $GtaDir
+$loader = Asi-Loader $GtaDir $edition
+$loaderFile = Loader-File $edition
 if (-not (Has-ScriptHook $GtaDir) -or -not $loader) {
     $what = "ScriptHookV.dll"
-    if (Has-ScriptHook $GtaDir) { $what = "dinput8.dll (it loads the scripts)" }
+    if (Has-ScriptHook $GtaDir) { $what = "$loaderFile (it loads the scripts)" }
     Warn "ScriptHookV isn't complete in the GTA folder: $what is missing. The mod can't start without it."
     Write-Host "      Get it from https://www.dev-c.com/gtav/scripthookv/ (the version for your GTA) and copy"
-    Write-Host "      ScriptHookV.dll and dinput8.dll into $GtaDir"
+    Write-Host "      ScriptHookV.dll and $loaderFile into $GtaDir"
+    if ($loaderFile -ne "dinput8.dll" -and (Test-Path -LiteralPath (Join-Path $GtaDir "dinput8.dll"))) {
+        Write-Host "      The dinput8.dll that's there is for GTA V Legacy: GTA V Enhanced doesn't load it."
+    }
     if (-not (Ask "      Continue and add it afterwards?")) { Stop-Setup "ScriptHookV missing" }
-    $todo += "Copy ScriptHookV.dll and dinput8.dll into $GtaDir (https://www.dev-c.com/gtav/scripthookv/)"
+    $todo += "Copy ScriptHookV.dll and $loaderFile into $GtaDir (https://www.dev-c.com/gtav/scripthookv/)"
 } else { Ok "ScriptHookV found (scripts loaded by $loader)" }
 # the versions: GTA updates move things in its memory (the mod copes, see the in-game message) and need a new
 # ScriptHookV each time

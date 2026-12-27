@@ -56,7 +56,7 @@ try {
     Check "the GTA script is there" (Test-Path -LiteralPath (Join-Path $gta "GtaAcLink.asi"))
     Check "its settings file too" (Test-Path -LiteralPath (Join-Path $gta "gta_link.ini"))
     Check "the AC app is there" (Test-Path -LiteralPath (Join-Path $ac "apps\lua\GtaLink\GtaLink.lua"))
-    Check "it says ScriptHookV is missing" ($said -match "TODO Copy ScriptHookV\.dll")
+    Check "it says ScriptHookV is missing" ($said -match "TODO Copy ScriptHookV\.dll and xinput1_4\.dll into")
     Check "it says CSP is missing" ($said -match "TODO Install Custom Shaders Patch")
     Check "it says the track still has to be built" ($said -match "TODO Build the track")
     Check "the uninstaller is ready" (Test-Path -LiteralPath (Join-Path $local "GtaAcLink\uninstall.ps1"))

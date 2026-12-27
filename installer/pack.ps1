@@ -31,7 +31,7 @@ Copy-Item (Join-Path $repo "tools\gtaextract\*.cs"), (Join-Path $repo "tools\gta
 $missing = @(Missing-Parts $p)
 if ($missing.Count -gt 0) { Write-Host "not packed, missing: $($missing -join ', ')"; exit 1 }
 # never in the zip: CodeWalker (no licence to pass it on), ScriptHookV, anything made from Rockstar's files
-$bad = @(Get-ChildItem -LiteralPath $p -Recurse -File | Where-Object { $_.Name -match '^(CodeWalker|GtaExtract\.(exe|dll)|ScriptHookV|dinput8)|\.(kn5|gtac|npz|ybn|rpf)$' })
+$bad = @(Get-ChildItem -LiteralPath $p -Recurse -File | Where-Object { $_.Name -match '^(CodeWalker|GtaExtract\.(exe|dll)|ScriptHookV|dinput8|xinput1_4)|\.(kn5|gtac|npz|ybn|rpf)$' })
 if ($bad.Count -gt 0) { Write-Host "not packed, must not be shipped: $($bad.Name -join ', ')"; exit 1 }
 Compress-Archive -Path $p -DestinationPath $zip
 Write-Host "packed $zip ($([int]((Get-Item $zip).Length / 1MB)) MB), version $Version"

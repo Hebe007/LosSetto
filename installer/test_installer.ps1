@@ -128,10 +128,15 @@ try {
     Check "a protected folder is noticed" (-not (Can-Write $g))
     $null = $acl.RemoveAccessRule($deny); Set-Acl -LiteralPath $g -AclObject $acl
     Check "no script loader" ($null -eq (Asi-Loader $g))
-    [IO.File]::WriteAllText((Join-Path $g "xinput1_4.dll"), "x")
-    Check "another script loader counts too" ((Asi-Loader $g) -eq "xinput1_4.dll")
+    # GTA V Enhanced never loads dinput8.dll (that one is Legacy's): a player had only that, and no mod started
     [IO.File]::WriteAllText((Join-Path $g "dinput8.dll"), "x")
-    Check "ScriptHookV's own loader" ((Asi-Loader $g) -eq "dinput8.dll")
+    Check "Legacy's loader does nothing on Enhanced" ($null -eq (Asi-Loader $g "Enhanced"))
+    Check "Legacy's loader on Legacy" ((Asi-Loader $g "Legacy") -eq "dinput8.dll")
+    [IO.File]::WriteAllText((Join-Path $g "xinput1_4.dll"), "x")
+    Check "Enhanced's loader, next to Legacy's" ((Asi-Loader $g "Enhanced") -eq "xinput1_4.dll")
+    [IO.File]::Delete((Join-Path $g "xinput1_4.dll")); [IO.File]::WriteAllText((Join-Path $g "dsound.dll"), "x")
+    Check "another loader that Enhanced does load" ((Asi-Loader $g "Enhanced") -eq "dsound.dll")
+    Check "the file to copy" ((Loader-File "Enhanced") -eq "xinput1_4.dll" -and (Loader-File "Legacy") -eq "dinput8.dll")
     Check "no ScriptHookV" (-not (Has-ScriptHook $g))
     Check "no CSP" ((Csp-Version $g) -eq "")
     Touch (Join-Path $tk "extension\config\data_manifest.ini")

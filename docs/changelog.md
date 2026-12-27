@@ -4,6 +4,10 @@ What changed for players, newest first, in plain words (usable for video descrip
 The technical details are in the git history.
 
 ## 27 December 2026
+- **v0.1.2 is out: the install guide named the wrong Script Hook V file.** GTA V Enhanced needs `ScriptHookV.dll` and `xinput1_4.dll`.
+  The guide said `dinput8.dll`, which is for the older GTA V Legacy: on Enhanced no mod starts with only that one. The
+  setup notices it now too and says which file to copy. Does Los Setto already work for you? Then you can skip this one.
+  Thanks to EnvironmentalTop5131 for the clear report.
 - **v0.1.1 is out.** To update: unzip the new download, close both games and run its `setup.bat`. Your settings stay, and
   the track doesn't have to be built again.
 - **New in v0.1.1: change the keys in the game.** F6, Keys: choose a line, press Enter, then the new key. Handy when

@@ -1,16 +1,19 @@
 **A small update to Los Setto: Assetto Corsa's physics and force feedback in GTA V.** Free, open source and single player
 only. It's still work in progress, so you might find some flaws.
 
-**New in v0.1.1**
-- **Change the keys in the game:** F6, Keys, Enter on a line, then press the new key. Handy when another mod uses the same
-  one (Menyoo also opens with F8).
-- **No car sound?** The setup now warns when Custom Shaders Patch would silence Assetto Corsa or slow it down while you're in
-  GTA, and the guide says what to change. Thanks to c4t4ly5t for the tip.
-- **About 50 GTA cars no longer ask for their rev dial.** A number you saved yourself always comes first.
-- **Triple screens:** a player runs it on three 1440p screens with Nvidia Surround.
+**New in v0.1.2**
+- **The install guide named the wrong Script Hook V file.** GTA V Enhanced needs `ScriptHookV.dll` and `xinput1_4.dll`. The
+  guide said `dinput8.dll`, which is for the older GTA V Legacy: with only that one, no mod starts. The setup now notices
+  it and says which file to copy. Thanks to EnvironmentalTop5131 for the clear report.
 
-**Updating from v0.1.0?** Download `GtaAcLink.zip` below, unzip it, close both games and double-click `setup.bat`. Your
-settings, routes and records stay, and the track doesn't have to be built again.
+**Installed Los Setto, but F6 does nothing in GTA?** Copy `xinput1_4.dll` from the Script Hook V zip next to
+`GTA5_Enhanced.exe` and start GTA again. You don't have to install Los Setto again.
+
+**Does it already work for you?** Then you can skip this version: nothing changed in the game since v0.1.1.
+
+**Updating from v0.1.0?** You also get the [changes of v0.1.1](https://github.com/Hebe007/LosSetto/releases/tag/v0.1.1).
+Download `GtaAcLink.zip` below, unzip it, close both games and double-click `setup.bat`. Your settings, routes and records
+stay, and the track doesn't have to be built again.
 
 **You need:** GTA V Enhanced on PC with [Script Hook V](https://www.dev-c.com/gtav/scripthookv/), Assetto Corsa with
 [Content Manager](https://acstuff.club/app/) and [Custom Shaders Patch](https://acstuff.club/patch/), about 10 GB of

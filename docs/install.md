@@ -15,14 +15,15 @@ Lets GTA V load mods like this one.
    - **Steam:** right-click GTA V, Manage, Browse local files.
    - **Epic:** Library, the three dots at GTA V, Manage, the folder icon at Installation.
    - **Rockstar Games Launcher:** Settings, GTA V, Open at the installation folder.
-3. Open the zip and copy two files into that folder: `ScriptHookV.dll` and `dinput8.dll`. (`NativeTrainer.asi` is a cheat
-   menu that comes with it. Los Setto doesn't need it.)
+3. Open the zip and copy two files from its `bin` folder into that folder: `ScriptHookV.dll` and `xinput1_4.dll`.
+   (`dinput8.dll` does the same job for the older GTA V Legacy and does nothing on Enhanced. `NativeTrainer.asi` is a
+   cheat menu. Los Setto doesn't need either.)
 4. Turn **BattlEye** off for GTA V, or no mod loads. Rockstar Games Launcher: Settings, GTA V; Steam (launch options) and
    Epic (additional command line arguments): `-nobattleye`.
 
 **Every GTA update needs a new Script Hook V.** If GTA shows a Script Hook V error after an update, wait until the page has
 a new version and copy the two files again. It closes the game when you go into GTA Online: story mode only. To play
-online, take `dinput8.dll` out of the folder and turn BattlEye on again.
+online, take `xinput1_4.dll` out of the folder and turn BattlEye on again.
 
 ### Content Manager and Custom Shaders Patch (CSP)
 Content Manager is a better launcher for Assetto Corsa. CSP is the patch that lets apps like ours move the car.

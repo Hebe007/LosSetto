@@ -105,10 +105,14 @@ function Free-GB($Dir) {
 }
 function Memory-GB { try { return [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1) } catch { return $null } }
 
-# ScriptHookV itself, and one of the DLLs that load .asi scripts (ScriptHookV's own dinput8.dll, or another loader)
+# ScriptHookV itself, and one of the DLLs that load .asi scripts. ScriptHookV's zip has one for each GTA: dinput8.dll
+# only works on Legacy (Enhanced never loads a dinput8.dll), xinput1_4.dll is Enhanced's
 function Has-ScriptHook($GtaDir) { return Test-Path -LiteralPath (Join-Path $GtaDir "ScriptHookV.dll") }
-function Asi-Loader($GtaDir) {
-    foreach ($f in @("dinput8.dll", "xinput1_4.dll", "version.dll", "winmm.dll", "dsound.dll", "winhttp.dll")) {
+function Loader-File($Edition) { if ($Edition -eq "Legacy") { return "dinput8.dll" }; return "xinput1_4.dll" }
+function Asi-Loader($GtaDir, $Edition) {
+    $all = @("xinput1_4.dll", "dsound.dll", "version.dll", "winmm.dll")
+    if ($Edition -eq "Legacy") { $all = @("dinput8.dll", "xinput1_4.dll", "version.dll", "winmm.dll", "dsound.dll", "winhttp.dll") }
+    foreach ($f in $all) {
         if (Test-Path -LiteralPath (Join-Path $GtaDir $f)) { return $f }
     }
     return $null
