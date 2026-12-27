@@ -33,6 +33,9 @@ Follow the progress and the roadmap: https://hebe007.github.io/AC-X-GTA-PROGRESS
 - **BattlEye off** for GTA V, or no mod loads (story mode only). Rockstar Games Launcher: Settings, GTA V; Steam
   (launch options) and Epic (additional command line arguments): `-nobattleye`
 
+**Triple screens:** a player runs Los Setto on three 1440p screens with Nvidia Surround. Other triple setups haven't been
+tested yet: let us know how it goes!
+
 ## Install
 **New to modding these games?** First install Script Hook V and Custom Shaders Patch:
 [step by step](docs/install.md#first-what-los-setto-needs).
@@ -52,6 +55,13 @@ off "Ask each new car's rev dial" in the F6 menu.
 The full guide (keys, settings, every feature, after a GTA update): [docs/install.md](docs/install.md) and
 `README.txt` in the zip. Uninstall from Windows Settings > Apps, or with `uninstall.bat`.
 
+## Updating
+1. Download the new `GtaAcLink.zip` from [Releases](../../releases) and unzip it.
+2. Close GTA and Assetto Corsa, then double-click its `setup.bat`.
+
+Your settings, routes and records stay. The track is only built again when that's needed; the setup asks first.
+To hear about new versions: on GitHub, click **Watch**, **Custom**, **Releases**.
+
 ## Keys
 | Key | Does |
 |---|---|
@@ -63,6 +73,15 @@ The full guide (keys, settings, every feature, after a GTA update): [docs/instal
 | F10 | police chase: 3, 4, 5 stars, off |
 | F11 | race menu: races, drift tracks, record your own |
 | F7 | diagnostics |
+
+Another mod on the same key (Menyoo opens with F8 too)? Change ours in the F6 menu, under **Keys**.
+
+## No car sound, or the car isn't smooth?
+Assetto Corsa is always behind GTA, and Custom Shaders Patch can silence it or slow it down there. In Content Manager,
+Settings, Custom Shaders Patch:
+- **General Patch settings, Audio:** set "Silence audio" to "Never". Until then, don't minimise Assetto Corsa.
+- **DXGI:** "Idle in background" should be "Disabled". From version 0.3.0 the patch also has a Windows 11 efficiency
+  mode for when AC is in the background, on by default: if the driving isn't smooth, try switching that off.
 
 ## Known issues
 - The setup is new: it has had little testing on other PCs. If it fails, please open an issue with what it said.

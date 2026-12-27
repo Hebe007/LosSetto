@@ -159,9 +159,9 @@ static void ScriptMain() {
   opt.iniFound = GetFileAttributesA(opt.iniPath.c_str()) != INVALID_FILE_ATTRIBUTES;
   opt.engineAudio = iniValue("engine_audio", "voltic");
   opt.tyresBurst = iniValue("tyres_burst", "1") == "1";
-  std::string linkName, resetName, rewindName;
+  std::string linkName, resetName, rewindName, diagName;
   opt.keyLink = iniKey("key_link", "F8", &linkName);
-  opt.keyDiag = iniKey("key_diag", "F7");
+  opt.keyDiag = iniKey("key_diag", "F7", &diagName);
   opt.keyReset = iniKey("key_reset", "F9", &resetName);
   opt.keyRewind = iniKey("key_rewind", "F5", &rewindName);
   ShvGame game(opt);
@@ -337,6 +337,7 @@ static void ScriptMain() {
   };
   SettingsMenu settings(raceWorld, saveSetting, settingsName, userIni());
   DialPrompt dialPrompt(raceWorld);
+  dialPrompt.openKey = settingsName;
   bool askDials = iniValue("dash_rpm_ask", "1") == "1";
   PuppetOptions& o = puppet.options();
   // features (drift scoring, fuel, telemetry): live settings too
@@ -381,7 +382,7 @@ static void ScriptMain() {
   static const std::vector<std::string> carList = carChoices();
   {
     SettingsMenu::Entry car;  // the first line, above every section
-    car.label = "Your GTA car (" + linkName + "; Enter: type a name)";
+    car.label = "Your GTA car (Enter: type a name)";
     car.key = "model";
     car.text = &carModel;
     car.choices = &carList;
@@ -407,7 +408,7 @@ static void ScriptMain() {
   settings.add({"Drift score", "drift_score", nullptr, &driftOn});
   settings.add({"Drift angle bar", "drift_bar", nullptr, &driftBarOn});
   settings.add({"Fuel and gas stations", "fuel", nullptr, &fuelOn});
-  settings.add({"GTA car like the AC car (Shift+" + linkName + " once)", "match_car", nullptr, &o.matchCar});
+  settings.add({"GTA car like the AC car (Shift + the link key: once)", "match_car", nullptr, &o.matchCar});
   settings.add({"Warm tyres (always at working temperature)", "warm_tyres", nullptr, &o.warmTyres});
   settings.add({"Auto reset when stuck", "auto_reset", nullptr, &o.autoReset});
   settings.heading("Look and feel");
@@ -424,7 +425,7 @@ static void ScriptMain() {
   settings.add({"Pack strength (x the level's)", "race_catch_up", &race.options().catchUp, nullptr, 0, 3, 0.1f, 1});
   settings.add({"Opponents far behind rejoin", "race_rejoin", nullptr, &race.options().rejoin});
   settings.add({"Teleport to a route's start", "race_teleport_start", nullptr, &race.options().teleportToStart});
-  settings.heading("Police (the F10 chase)");
+  settings.heading("Police chase");
   settings.add({"Pursuit cars from behind (off: GTA's own police)", "police_pursuit", nullptr, &pursuit.options().enabled});
   settings.add({"Busted when boxed in and stopped", "police_busted", nullptr, &pursuit.options().busted});
   settings.add({"Chase gets harder over time (heat)", "police_heat", nullptr, &pursuit.options().heat});
@@ -469,6 +470,28 @@ static void ScriptMain() {
   settings.add({"Needle onto that number (this car)", "dash_needle_end", &o.dashNeedleAtEnd, nullptr, kMinNeedle,
                 kMaxNeedle, 0.01f, 2});
   settings.add({"Speedometer scale (this car)", "dash_speed_scale", &o.dashSpeedScale, nullptr, 0.5f, 2.f, 0.02f, 2});
+  settings.heading("Keys");  // each applies at once and is saved as key_... in settings.ini
+  auto addKey = [&settings](const char* label, const char* key, int& code, std::string& name, std::function<void()> act = {}) {
+    SettingsMenu::Entry e;
+    e.label = label;
+    e.key = key;
+    e.code = &code;
+    e.text = &name;
+    e.act = std::move(act);
+    settings.add(e);
+  };
+  addKey("Link / unlink (with Shift: the lookalike)", "key_link", game.options().keyLink, o.linkKey);
+  addKey("Rewind a few seconds", "key_rewind", game.options().keyRewind, o.rewindKey);
+  addKey("Back on its wheels", "key_reset", game.options().keyReset, o.resetKey);
+  addKey("Police chase", "key_police", raceWorld.keys[RaceWorld::kPolice], race.options().policeKey);
+  addKey("Race menu", "key_race", raceWorld.keys[RaceWorld::kRace], race.options().raceKey);
+  addKey("This menu", "key_settings", raceWorld.keys[RaceWorld::kSettings], settingsName, [&] {
+    settings.setOpenKey(settingsName);
+    dialPrompt.openKey = settingsName;
+  });
+  addKey("Diagnostics", "key_diag", game.options().keyDiag, diagName);
+  for (RaceWorld::Key k : {RaceWorld::kUp, RaceWorld::kDown, RaceWorld::kLeft, RaceWorld::kRight, RaceWorld::kEnter})
+    settings.reserveKey(raceWorld.keys[k]);
   settings.heading("Info and extras");
   settings.add({"Race director info (a line per opponent)", "race_director_info", nullptr, &race.options().directorInfo});
   settings.add({"Police info (a line per car)", "police_info", nullptr, &pursuit.options().info});
@@ -477,8 +500,8 @@ static void ScriptMain() {
   {  // the sections you left open; at first (or only names from before the 2 Dec re-sort) Quick
     std::string open = iniValue("menu_open", "Quick");
     bool known = false;
-    for (const char* h : {"Quick", "Look and feel", "Races", "Police (the F10 chase)", "Drift scoring", "Car and steering",
-                          "Hits from GTA traffic", "GTA dashboard (first person dials)", "Info and extras"})
+    for (const char* h : {"Quick", "Look and feel", "Races", "Police chase", "Drift scoring", "Car and steering",
+                          "Hits from GTA traffic", "GTA dashboard (first person dials)", "Keys", "Info and extras"})
       known = known || open.find(h) != std::string::npos;
     settings.setOpenSections(known ? open : "Quick");
   }
@@ -489,6 +512,7 @@ static void ScriptMain() {
     QueryPerformanceCounter(&t);
     double now = static_cast<double>(t.QuadPart) / static_cast<double>(freq.QuadPart);
     frameNow = now;
+    game.keysPaused = raceWorld.keysPaused = settings.waitingForKey();  // choosing a key: none does its own thing
     const volatile LinkState* raw = shm.get(now);
     auto linkFrame = [&] { puppet.tick(now, raw, shm.status(), cmd.get(), hits.get()); };
     runNotingCrash([](void* f) { (*static_cast<decltype(linkFrame)*>(f))(); }, &linkFrame);
@@ -515,11 +539,15 @@ static void ScriptMain() {
       dialModel = dv ? game.modelName(dv) : "";
       o.dashRpmScale = dialScale(dialModel, "rev", globalRev);
       o.dashSpeedScale = dialScale(dialModel, "speed", globalSpeed);
-      o.dashRpmDialEnd = dialScale(dialModel, "dial", globalDial);
-      o.dashNeedleAtEnd = dialScale(dialModel, "needle", defaultNeedleAtDialEnd(o.dashRpmDialEnd));
+      // your own saved dial first, then the ones Los Setto knows (its needle value only goes with its own number)
+      const KnownDial* known = dialSaved(dialModel, "dial") ? nullptr : knownDial(dialModel);
+      o.dashRpmDialEnd = known ? known->end : dialScale(dialModel, "dial", globalDial);
+      o.dashNeedleAtEnd =
+          dialScale(dialModel, "needle", known ? known->needle : defaultNeedleAtDialEnd(o.dashRpmDialEnd));
       shownDial = o.dashRpmDialEnd;
       // a car whose rev dial isn't known yet: ask (once it's saved, never again)
-      if (dv && askDials && o.dashRpm && o.dashRpmReal && !dialModel.empty() && !dialSaved(dialModel, "dial"))
+      if (dv && askDials && o.dashRpm && o.dashRpmReal && !dialModel.empty() && !known &&
+          !dialSaved(dialModel, "dial"))
         dialPrompt.ask(dialModel, o.dashRpmDialEnd, dialSaved(dialModel, "needle") ? o.dashNeedleAtEnd : -1.f);
       else
         dialPrompt.close();

@@ -3,7 +3,19 @@
 What changed for players, newest first, in plain words (usable for video descriptions).
 The technical details are in the git history.
 
+## 27 December 2026
+- **v0.1.1 is out.** To update: unzip the new download, close both games and run its `setup.bat`. Your settings stay, and
+  the track doesn't have to be built again.
+- **New in v0.1.1: change the keys in the game.** F6, Keys: choose a line, press Enter, then the new key. Handy when
+  another mod uses the same one (Menyoo also opens with F8). A key Los Setto already uses is refused.
+- **New in v0.1.1: the setup warns when Custom Shaders Patch would silence Assetto Corsa or slow it down** while
+  you're in GTA, and the guide says which settings to change. Thanks to c4t4ly5t for the tip about the sound.
+
 ## 26 December 2026
+- **New in v0.1.1: about 50 GTA cars no longer ask for their rev dial.** Los Setto knows the last number on their
+  dials now, checked against the dash pictures in the game. Other cars still ask once, and a number you saved yourself
+  always comes first.
+- **Los Setto is out (v0.1.0):** free and open source, with an installer: https://github.com/Hebe007/LosSetto
 - **A full check of everything before the release.** Ten problems found and fixed; none of them has to do with how the
   car drives or crashes.
 - **Races:** new players start on medium, as the guide says (it was hard). After "couldn't get you to the start" the next

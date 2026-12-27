@@ -25,6 +25,13 @@ constexpr float kGtaDialRpm = 7000.f;
 // dials, then towards 0.8 at 8000, from 8000 to 10000 rpm dialEnd / 10000 (the needle's full sweep at 10000), 1.0
 // above.
 float defaultNeedleAtDialEnd(float dialEnd);
+// The rev dial of a GTA car (by its display name, any case) that Los Setto knows, so the player isn't asked for it;
+// nullptr = not known. end = the last number on the dial (rpm), needle = the needle's value there.
+struct KnownDial {
+  const char* car;
+  float end, needle;
+};
+const KnownDial* knownDial(const std::string& car);
 // The rev needle test: GTA's needle held at each of these values in turn (seconds each), to read the dial by eye.
 constexpr float kNeedleTestValues[] = {0.2f, 0.4f, 0.6f, 0.8f, 1.0f};
 constexpr double kNeedleTestSeconds = 4.0;

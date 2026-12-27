@@ -942,7 +942,7 @@ void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, 
   if (!v) v = g_.spawnVehicle(model_, at, heading);
   if (!v && model_ != "sultan") {  // a name GTA doesn't know (typed in F6): a car anyway
     v = g_.spawnVehicle("sultan", at, heading);
-    if (v) note += "No " + model_ + " in this GTA - a Sultan instead (F6, first line). ";
+    if (v) note += "No " + model_ + " in this GTA - a Sultan instead (settings menu, first line). ";
   }
   if (!v) {
     say("GTA link: could not spawn " + model_, now);

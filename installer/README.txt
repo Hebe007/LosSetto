@@ -69,6 +69,7 @@ Play
 
 Keys (change them in gta_link.ini in the GTA folder)
   F5  rewind a few seconds
+  Shift+F8  link with the GTA car that looks most like your AC car
   F6  settings (hits, steering, races, drift, fuel, telemetry - changes apply at once)
   F7  diagnostics          F8  link on/off          F9  put the car back on its wheels here
   F10 police chase (3, 4, 5 stars, off)           F11 races, drift tracks, record your own

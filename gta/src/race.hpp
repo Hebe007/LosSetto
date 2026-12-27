@@ -37,6 +37,10 @@ class RaceWorld {
   virtual bool keyPressed(Key k) = 0;           // edge-triggered (arrows repeat while held, for the menus)
   virtual bool keyTapped(Key k) { return keyPressed(k); }  // edge-triggered, never repeats
   virtual void blockPhone() = 0;                // call every frame the menu is open (arrow keys open GTA's phone)
+  // to choose a new key with (the settings menu): the key held down now (a Windows key code; Esc, or one with a name
+  // in keys.hpp), 0 = none; and GTA itself does nothing with any key or button this frame
+  virtual int heldKey() { return 0; }
+  virtual void blockControls() {}
   virtual int wanted() = 0;
   virtual void setWanted(int stars) = 0;        // 0 clears
   virtual bool waypoint(Vec3& out) = 0;         // the map waypoint (its height is unknown), false if none

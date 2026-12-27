@@ -26,6 +26,10 @@ struct FakeWorld : RaceWorld {
   std::vector<Route> stored;
   bool keyPressed(Key k) override { return keys.erase(k) > 0; }
   void blockPhone() override { phoneBlocked = true; }
+  int held = 0;  // the key held down now (a Windows key code)
+  int heldKey() override { return held; }
+  bool controlsBlocked = false;
+  void blockControls() override { controlsBlocked = true; }
   int wanted() override { return stars; }
   void setWanted(int s) override { stars = s; }
   bool dead = false;
@@ -3398,4 +3402,114 @@ TEST_CASE("drift track: its zones show on the road - a gate at each end and a do
   CHECK(gates == 2);
   CHECK(dots >= 50);  // every ~6 m over its 200 m, along both its edges
   CHECK(inside);
+}
+
+TEST_CASE("key names: every key the settings file knows has a name that reads back as the same key") {
+  int named = 0;
+  for (int code = 1; code < 256; code++) {
+    std::string n = keyName(code);
+    if (n.empty()) continue;
+    named++;
+    CHECK(keyCode(n) == code);
+  }
+  CHECK(named == 24 + 26 + 10 + 10 + 14);  // F1-F24, letters, digits, numpad, and the named ones
+  CHECK(keyName(0x77) == "F8");
+  CHECK(keyName(0x23) == "END");
+  CHECK(keyName(0x0D) == "ENTER");
+  CHECK(keyName(0x1B) == "");  // Esc can't be chosen
+  CHECK(keyName(0x10) == "");  // nor Shift (Shift + the link key is its own thing)
+}
+
+namespace {
+// a menu with two key lines, open on the first of them
+struct KeyMenu {
+  FakeWorld w;
+  std::map<std::string, std::string> saved;
+  int link = 0x77, reset = 0x78, linkSet = 0;
+  std::string linkName = "F8", resetName = "F9";
+  SettingsMenu m{w, [this](const std::string& k, const std::string& v) { saved[k] = v; }};
+  double t = 0;
+  KeyMenu() {
+    SettingsMenu::Entry a, b;
+    a.label = "Link"; a.key = "key_link"; a.code = &link; a.text = &linkName; a.act = [this] { linkSet++; };
+    b.label = "Back on its wheels"; b.key = "key_reset"; b.code = &reset; b.text = &resetName;
+    m.add(a);
+    m.add(b);
+    m.reserveKey(0x26);  // Up: the menus' own
+    w.keys = {RaceWorld::kSettings};
+    tick();
+  }
+  void tick(double dt = 0.02) { w.texts.clear(); m.tick(t += dt, true); }
+  void enter() { w.held = 0x0D; w.keys = {RaceWorld::kEnter}; tick(); tick(); w.held = 0; tick(); }  // pressed, let go
+  void press(int code) { w.held = code; tick(); tick(); w.held = 0; tick(); }
+  bool says(const std::string& what) {
+    for (auto& x : w.texts) if (x.find(what) != std::string::npos) return true;
+    return false;
+  }
+};
+}  // namespace
+
+TEST_CASE("settings menu: Enter on a key line, then the new key") {
+  KeyMenu k;
+  CHECK(k.says("F8"));
+  k.enter();  // the Enter that started it isn't taken as the new key
+  CHECK(k.m.waitingForKey());
+  CHECK(k.w.controlsBlocked);  // the key does nothing else in GTA meanwhile
+  CHECK(k.says("press a key"));
+  k.w.held = 0x23;
+  k.tick();
+  CHECK(k.link == 0x77);  // not while it's still down: it would link at once
+  CHECK(k.m.waitingForKey());
+  k.w.held = 0;
+  k.tick();
+  CHECK(k.link == 0x23);
+  CHECK(k.linkName == "END");
+  CHECK(k.saved["key_link"] == "END");
+  CHECK(k.linkSet == 1);
+  CHECK(!k.m.waitingForKey());
+  CHECK(k.m.isOpen());
+  k.tick();
+  CHECK(k.says("END"));
+}
+
+TEST_CASE("settings menu: a key that's taken is refused and says by what; the next one is fine") {
+  KeyMenu k;
+  k.enter();
+  k.press(0x78);  // F9: the reset key
+  CHECK(k.link == 0x77);
+  CHECK(k.saved.empty());
+  CHECK(k.m.waitingForKey());
+  CHECK(k.says("Back on its wheels"));
+  k.press(0x26);  // Up: the menus' own
+  CHECK(k.link == 0x77);
+  CHECK(k.m.waitingForKey());
+  k.press('K');
+  CHECK(k.linkName == "K");
+  CHECK(!k.m.waitingForKey());
+}
+
+TEST_CASE("settings menu: Esc, or waiting too long, keeps the key you had") {
+  KeyMenu k;
+  k.enter();
+  k.press(0x1B);
+  CHECK(!k.m.waitingForKey());
+  CHECK(k.linkName == "F8");
+  k.enter();
+  CHECK(k.m.waitingForKey());
+  k.tick(11);
+  CHECK(!k.m.waitingForKey());
+  CHECK(k.link == 0x77);
+  CHECK(k.saved.empty());
+  k.enter();
+  k.press(0x77);  // its own key again: fine, nothing changes
+  CHECK(!k.m.waitingForKey());
+  CHECK(k.link == 0x77);
+}
+
+TEST_CASE("settings menu: Left/Right on a key line change nothing") {
+  KeyMenu k;
+  k.w.keys = {RaceWorld::kRight};
+  k.tick();
+  CHECK(!k.m.waitingForKey());
+  CHECK(k.linkName == "F8");
 }

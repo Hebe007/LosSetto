@@ -19,6 +19,8 @@ struct ShvOptions {
 class ShvGame : public Game {
  public:
   explicit ShvGame(ShvOptions o = {}) : opt_(o) {}
+  ShvOptions& options() { return opt_; }  // the keys can change while playing (the settings menu)
+  bool keysPaused = false;                // a new key is being chosen: no key does its own thing
   bool playerDeadOrArrested() override;
   int playerVehicle() override;
   bool playerOnFoot(Vec3& pos, float& headingDeg) override;

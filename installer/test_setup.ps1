@@ -62,7 +62,13 @@ try {
     Check "the uninstaller is ready" (Test-Path -LiteralPath (Join-Path $local "GtaAcLink\uninstall.ps1"))
     Check "no 'came from the internet' mark left" (-not (Get-Item -LiteralPath (Join-Path $here "setup.ps1") -Stream Zone.Identifier -ErrorAction SilentlyContinue))
     Add-Content -LiteralPath (Join-Path $gta "gta_link.ini") -Value "; mine"
+    # CSP is there now, and silences AC behind GTA
+    New-Item -ItemType Directory -Force (Join-Path $ac "extension\config"), (Join-Path $docs "Assetto Corsa\cfg\extension") | Out-Null
+    Set-Content -LiteralPath (Join-Path $ac "extension\config\data_manifest.ini") -Value "[VERSION]`r`nSHADERS_PATCH=0.2.11"
+    Set-Content -LiteralPath (Join-Path $docs "Assetto Corsa\cfg\extension\general.ini") -Value "[AUDIO]`r`nQUIET_WHEN=BACKGROUND"
     Check "again, as an update" ((Run-Bat "setup.bat" "$games -NoTrack") -eq 0)
+    $said = Get-Content -LiteralPath $log -Raw
+    Check "it says CSP silences AC" ($said -match "OK Custom Shaders Patch 0\.2\.11" -and $said -match "TODO No car sound")
     Check "it kept the player's gta_link.ini" ((Get-Content -LiteralPath (Join-Path $gta "gta_link.ini") -Raw) -match "; mine")
     $sg = Join-Path $here "tools\surfacegen\surfacegen.exe"
     & $sg --help | Out-Null

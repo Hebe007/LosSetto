@@ -94,7 +94,11 @@ To pack the zip yourself: build the GTA script and the track builder as in `.git
 5. **F9** puts the AC car back on its wheels at your current spot (also automatic if you fall through the map).
    **F7** shows diagnostics. **F8** again (or getting out of the car) turns the link off. Reset the car in AC if you fall off the map.
 
-## Keys (all can be changed in `gta_link.ini`: `key_link`, `key_reset`, ...)
+## Keys
+Change them in the game: F6, **Keys**, Enter on a line, then press the new key (Esc keeps the old one). It works at once
+and is saved in `settings.ini`. A key Los Setto already uses is refused. The menus' own keys (arrows, Enter) can only be
+changed in `gta_link.ini` (`key_menu_up`, ...), and so can all the others (`key_link`, `key_reset`, ...; restart GTA after).
+
 | Key | Does |
 |---|---|
 | F6 | settings menu: hits, steering, car, races, drift, fuel, telemetry; changes apply at once |
@@ -226,7 +230,8 @@ To pack the zip yourself: build the GTA script and the track builder as in `.git
 - `dash_rpm` / `dash_speed`: `1` (default) GTA's rev needle / speedometer show AC's; `0` = GTA's own.
   `dash_rpm_real`: `1` (default) the needle at the real rpm; set **Rev dial ends at (this car)** in F6 to the number
   at the end of that car's dial (7000 for most, 10000 for some); `0` = AC's limiter at the end of the dial.
-  `dash_rpm_ask`: `1` (default) a car whose dial end isn't saved yet asks for it once when you link it; while it
+  `dash_rpm_ask`: `1` (default) a car whose dial Los Setto doesn't know (about 50 are built in) and that isn't saved
+  yet asks for it once when you link it; what you save yourself always comes first. While it
   asks, GTA's needle is held where that number should be (Up/Down move it if it isn't on it). Where a dial's last
   number sits on GTA's needle differs per car (rev needle test, seven cars: 0.84 or 1.0 of the sweep on 7000 dials,
   0.8 on 8000 dials, 1.0 on 10000 dials), so it's kept per car: in F6, on **Rev dial ends at** or **Needle onto
@@ -308,6 +313,19 @@ A GTA model your game doesn't have falls back to your usual car (it says so). Th
 car keeps its own weight and top speed (the GTA-vehicle weight settings don't apply). car_match.txt is read when GTA
 starts: restart GTA after editing it.
 
+## Triple screens
+A player runs Los Setto on three 1440p screens with Nvidia Surround. Other triple setups haven't been
+tested yet: let us know how it goes!
+
+## No car sound, or the car isn't smooth
+Assetto Corsa is always behind GTA, and Custom Shaders Patch can silence it or slow it down there. The setup warns about
+it. In Content Manager, Settings, Custom Shaders Patch:
+- **General Patch settings, Audio, "Silence audio":** "Never" is safest. "When minimized" (the default of 0.2.11) is fine
+  as long as you don't minimise AC; "When in background" always silences it.
+- **DXGI, "Idle in background":** "Disabled". Otherwise AC drops to 2 or 30 pictures a second behind GTA.
+- **Windows 11 efficiency mode** for AC in the background: new in 0.3.0 and on by default. Not tested with Los Setto; if
+  the driving isn't smooth, try switching it off. Los Setto is tested with 0.2.11.
+
 ## F6 settings menu
 The first line chooses your GTA car (the one F8 links, from the next link): Left/Right step through about 75 GTA
 cars, Enter types any model name with GTA's keyboard (the model name, like `elegy2`, not the name GTA shows).
@@ -320,11 +338,12 @@ sections you leave open stay open next time. They're sorted by how often you'd c
 - **Quick:** traffic, pedestrians, GTA damage on your car, telemetry panel, drift score, drift angle bar, fuel, the
   lookalike GTA car, warm tyres, auto reset.
 - **Look and feel:** speed effects, the speed boost effect, mph, the telemetry panel's size and place.
-- **Races**, **Police (the F10 chase)**, **Drift scoring**: how hard they are and how they behave.
+- **Races**, **Police chase**, **Drift scoring**: how hard they are and how they behave.
 - **Car and steering:** the AC car's weight and top speed like the GTA vehicle, height trim, wheel turn, the steering
   lock options, steering centre.
 - **Hits from GTA traffic:** how hard hits push and spin you, traffic weight and the rest of the crash tuning.
 - **GTA dashboard:** the rev needle and speedometer, per car.
+- **Keys:** every key of Los Setto, for when another mod uses the same one.
 - **Info and extras:** the race director's and the police's info lines, the fuel price, pedals to GTA.
 A few old settings left the menu on 2 December (they only did anything on old fallback paths): `steer_match`,
 `wheel_turn`, `steer_scale`, `steer_input`, `steer_lead`, `steer_invert`, `dash_rpm_real`, `dash_rpm_scale`,

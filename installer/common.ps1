@@ -120,6 +120,41 @@ function Csp-Version($AcDir) {
     foreach ($l in Get-Content -LiteralPath $m) { if ($l -match '^\s*SHADERS_PATCH\s*=\s*([\d.]+)') { return $Matches[1] } }
     return "unknown"
 }
+# One of CSP's settings files as "SECTION/NAME" -> value: CSP's own values, with the player's (in Documents) on top.
+# $Names gets each name's description from CSP's file
+function Csp-Settings($AcDir, $Documents, $File, $Names = @{}) {
+    $v = @{}
+    foreach ($p in @((Join-Path $AcDir "extension\config\$File"), (Join-Path $Documents "Assetto Corsa\cfg\extension\$File"))) {
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        $section = ""
+        foreach ($l in Get-Content -LiteralPath $p) {
+            if ($l -match '^\s*\[([^\]]+)\]') { $section = $Matches[1] }
+            elseif ($l -match '^\s*(\w+)\s*=\s*([^;]*)(;.*)?$') {
+                $k = "$section/$($Matches[1])"
+                $v[$k] = $Matches[2].Trim()
+                if ($Matches[3] -and -not $Names.ContainsKey($k)) { $Names[$k] = $Matches[3] }
+            }
+        }
+    }
+    return $v
+}
+# AC is always behind GTA. The CSP settings that silence it or slow it down there, each as what to change
+function Csp-Background($AcDir, $Documents) {
+    $where = "Content Manager, Settings, Custom Shaders Patch"
+    $general = Csp-Settings $AcDir $Documents "general.ini"
+    if ($general["AUDIO/QUIET_WHEN"] -eq "BACKGROUND") { "No car sound while you're in GTA: set `"Silence audio`" to `"Never`" ($where, General Patch settings, Audio)" }
+    $names = @{}
+    $dxgi = Csp-Settings $AcDir $Documents "dxgi_tweaks.ini" $names
+    if ($dxgi["COMMON/BACKGROUND_PAUSE"] -and $dxgi["COMMON/BACKGROUND_PAUSE"] -ne "0") {
+        "AC slows down while you're in GTA: set `"Idle in background`" to `"Disabled`" ($where, DXGI)"
+    }
+    # new in CSP 0.3.0; found by its description
+    foreach ($k in $names.Keys) {
+        if ($names[$k] -match "efficiency mode" -and $dxgi[$k] -eq "1") {
+            "Windows may slow AC down while you're in GTA: switch off the efficiency mode for AC in the background ($where, DXGI)"
+        }
+    }
+}
 # What must be in the unzipped folder; returns what isn't
 function Missing-Parts($Here) {
     $need = @("common.ps1", "uninstall.ps1", "tested_versions.txt", "gta\GtaAcLink.asi", "gta\gta_link.ini", "ac\GtaLink\GtaLink.lua",

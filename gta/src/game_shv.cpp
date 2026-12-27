@@ -179,6 +179,7 @@ bool ShvGame::linkKeyPressed() {
   bool pressed = down && !keyWasDown_;
   keyWasDown_ = down;
   bool shift = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+  if (keysPaused) pressed = false;
   matchPressed_ = pressed && shift;  // Shift+F8: the lookalike (linkMatchKeyPressed)
   return pressed && !shift;
 }
@@ -275,7 +276,7 @@ bool ShvGame::diagKeyPressed() {
   bool down = (GetAsyncKeyState(opt_.keyDiag) & 0x8000) != 0;
   bool pressed = down && !diagWasDown_;
   diagWasDown_ = down;
-  return pressed;
+  return pressed && !keysPaused;
 }
 
 std::string ShvGame::diagnostics(int v) {
@@ -549,14 +550,14 @@ bool ShvGame::resetKeyPressed() {
   bool down = (GetAsyncKeyState(opt_.keyReset) & 0x8000) != 0;
   bool pressed = down && !resetWasDown_;
   resetWasDown_ = down;
-  return pressed;
+  return pressed && !keysPaused;
 }
 
 bool ShvGame::rewindKeyPressed() {
   bool down = (GetAsyncKeyState(opt_.keyRewind) & 0x8000) != 0;
   bool pressed = down && !rewindWasDown_;
   rewindWasDown_ = down;
-  return pressed;
+  return pressed && !keysPaused;
 }
 
 Vec3 ShvGame::forward(int v) {

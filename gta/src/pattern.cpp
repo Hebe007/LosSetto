@@ -55,6 +55,37 @@ float defaultNeedleAtDialEnd(float dialEnd) {
   return std::fmin(1.f, dialEnd / 10000.f);
 }
 
+// The user's saved dials (26 Dec 2026), each checked against the dash picture in GTA's files; a car whose picture doesn't
+// settle it isn't here and is asked for: BENSON, BIFF, UTILTRUC (a digital dash), BURRITO (one name, two dashes), OMNIS.
+static const KnownDial kKnownDials[] = {
+    {"FREIGHT2", 2500, 0.83f}, {"MIXER", 2500, 0.84f}, {"MOWER", 2500, 0.84f}, {"MULE", 2500, 0.84f},
+    {"TACO", 2500, 0.84f}, {"TRACTOR2", 2500, 0.84f},
+    {"PICADOR", 5000, 0.86f},
+    {"BLISTA", 7000, 0.84f}, {"BRIOSO", 7000, 0.84f}, {"BUFFALO02", 7000, 0.84f}, {"COGCABRI", 7000, 0.84f},
+    {"COGNOSC2", 7000, 0.84f}, {"DILETTAN", 7000, 0.84f}, {"FELON", 7000, 0.84f}, {"FELTZER", 7000, 0.84f},
+    {"KANJOSJ", 7000, 0.84f}, {"PENUMBRA", 7000, 0.84f}, {"PREVION", 7000, 0.85f}, {"STRATUM", 7000, 0.84f},
+    {"BLISTA2", 8000, 0.80f}, {"BLISTA3", 8000, 0.80f}, {"CLUB", 8000, 0.80f},
+    {"BANSHEE", 9000, 0.90f}, {"CARTUCCIA", 9000, 0.90f}, {"EXEMPLAR", 9000, 0.90f}, {"F620", 9000, 0.90f},
+    {"MASSACRO", 9000, 0.90f}, {"SENTINEL3", 9000, 0.90f}, {"TAILGATER2", 9000, 0.90f},
+    {"CHINO2", 10000, 1.00f}, {"COMET5", 10000, 1.00f}, {"COQUETTE4", 10000, 1.00f}, {"DOMINATO", 10000, 1.00f},
+    {"EUROSX32", 10000, 1.00f}, {"GROWLER", 10000, 1.00f}, {"ISSI3", 10000, 1.00f}, {"ITALIGTB2", 10000, 1.00f},
+    {"SENTINEL", 10000, 1.00f}, {"SULTAN", 10000, 1.00f}, {"TORERO", 10000, 1.00f}, {"TORNADO", 10000, 1.00f},
+    {"TORNADO2", 10000, 1.00f}, {"ZR350", 10000, 1.00f},
+    {"BATI", 13000, 1.00f}, {"BF400", 13000, 1.00f},
+    // no rev dial at all (electric cars show kW, quads and trains nothing): nothing to ask, the needle keeps moving as usual
+    {"VOLTIC", 8000, 0.80f},
+    {"RAIDEN", 7000, 0.84f}, {"BLAZER", 7000, 0.84f}, {"SANCHEZ02", 7000, 0.84f}, {"FREIGHT", 7000, 0.84f},
+    {"KHANJALI", 7000, 0.84f},
+};
+
+const KnownDial* knownDial(const std::string& car) {
+  std::string name = car;
+  for (char& ch : name) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+  for (const KnownDial& k : kKnownDials)
+    if (name == k.car) return &k;
+  return nullptr;
+}
+
 float gtaRevShare(float rpm, float limiter, float scale, bool real, float dialEnd, float needleAtEnd) {
   if (!(rpm > 0)) return 0;
   if (real) {

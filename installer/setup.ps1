@@ -149,7 +149,11 @@ if (-not $csp) {
     Write-Host "      Install it with Content Manager (Settings, Custom Shaders Patch) or from https://acstuff.club/patch/"
     if (-not (Ask "      Continue and add it afterwards?")) { Stop-Setup "CSP missing" }
     $todo += "Install Custom Shaders Patch: Content Manager, Settings, Custom Shaders Patch"
-} else { Ok "Custom Shaders Patch $csp" }
+} else {
+    Ok "Custom Shaders Patch $csp"
+    try { $slow = @(Csp-Background $AcDir (Split-Path $me.Docs)) } catch { $slow = @(); Log "CSP's settings: $($_.Exception.Message)" }
+    foreach ($s in $slow) { Warn $s; $todo += $s }
+}
 
 # ---- install ----
 Copy-Item -LiteralPath (Join-Path $here "gta\GtaAcLink.asi") -Destination $GtaDir -Force

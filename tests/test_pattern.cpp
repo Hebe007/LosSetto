@@ -70,6 +70,24 @@ TEST_CASE("defaultNeedleAtDialEnd: from the cars measured (7000: 0.84, 8000: 0.8
   CHECK(defaultNeedleAtDialEnd(13000) == doctest::Approx(1.0f));
 }
 
+TEST_CASE("knownDial: rev dials read from the cars' own dash pictures; other cars aren't known") {
+  REQUIRE(knownDial("SULTAN"));
+  CHECK(knownDial("SULTAN")->end == doctest::Approx(10000));
+  CHECK(knownDial("sultan") == knownDial("SULTAN"));  // GTA's names come in both, Windows' ini doesn't care either
+  CHECK(knownDial("BANSHEE")->end == doctest::Approx(9000));
+  CHECK(knownDial("MIXER")->end == doctest::Approx(2500));  // x100, ends at 25
+  // the needle's value at that number: the usual one, or the car's own where it was measured
+  CHECK(knownDial("SULTAN")->needle == doctest::Approx(1.0f));
+  CHECK(knownDial("PICADOR")->end == doctest::Approx(5000));
+  CHECK(knownDial("PICADOR")->needle == doctest::Approx(0.86f));
+  // not known: still asked. A name that only starts the same isn't that car.
+  CHECK(knownDial("ADDER") == nullptr);
+  CHECK(knownDial("BLISTA9") == nullptr);
+  CHECK(knownDial("SULT") == nullptr);
+  CHECK(knownDial("") == nullptr);
+  CHECK(knownDial("BURRITO") == nullptr);  // one name for vans with two different dials
+}
+
 TEST_CASE("revFixStep: GTA pulling the rpm down while driving is made up for; standing still nothing changes") {
   // standing still the value holds: no fix
   CHECK(revFixStep(0, 0.5f, 0.5f, 0.5f) == doctest::Approx(0));

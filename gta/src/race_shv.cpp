@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include "keys.hpp"
 #include "natives_min.hpp"
 
 void ShvRaceWorld::saveResults(const std::string& t) {
@@ -30,7 +31,7 @@ bool ShvRaceWorld::keyPressed(Key k) {
     pressed = true;
   }
   wasDown_[k] = down;
-  return pressed;
+  return pressed && !keysPaused;
 }
 
 bool ShvRaceWorld::keyTapped(Key k) {
@@ -38,7 +39,18 @@ bool ShvRaceWorld::keyTapped(Key k) {
   bool pressed = down && !wasDown_[k];
   if (pressed) heldSince_[k] = lastRepeat_[k] = GetTickCount64();
   wasDown_[k] = down;
-  return pressed;
+  return pressed && !keysPaused;
+}
+
+int ShvRaceWorld::heldKey() {
+  for (int code = 8; code < 0x88; code++)
+    if ((code == VK_ESCAPE || !keyName(code).empty()) && (GetAsyncKeyState(code) & 0x8000)) return code;
+  return 0;
+}
+
+void ShvRaceWorld::blockControls() {
+  for (int c = 0; c <= 360; c++) nat::disableControlAction(0, c);  // F would get you out, V change the view ...
+  for (int c : {199, 200}) nat::disableControlAction(2, c);        // ... and Esc or P open the pause menu
 }
 
 void ShvRaceWorld::blockPhone() {

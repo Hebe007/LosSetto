@@ -48,6 +48,9 @@ class ShvRaceWorld : public RaceWorld {
   void spikePlayer() override;
   bool pointOnScreen(Vec3 p) override;
   void textStyled(float x, float y, const std::string& s, float scale, Align a, int r, int g, int b) override;
+  bool keysPaused = false;  // a new key is being chosen: no key does its own thing
+  int heldKey() override;
+  void blockControls() override;
   bool keyPressed(Key k) override;
   bool keyTapped(Key k) override;
   void blockPhone() override;

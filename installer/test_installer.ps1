@@ -137,6 +137,27 @@ try {
     Touch (Join-Path $tk "extension\config\data_manifest.ini")
     Set-Content (Join-Path $tk "extension\config\data_manifest.ini") "[VERSION]`r`nSHADERS_PATCH=0.2.11`r`nSHADERS_PATCH_BUILD=3465"
     Check "CSP's version" ((Csp-Version $tk) -eq "0.2.11")
+    # what CSP does while AC is behind GTA: your own values (Documents) go before CSP's
+    $cd = Join-Path $t "CspDocs"; $cfg = Join-Path $tk "extension\config"; $own = Join-Path $cd "Assetto Corsa\cfg\extension"
+    Check "no CSP settings: nothing to say" (@(Csp-Background $tk $cd).Count -eq 0)
+    Set-Content (Join-Path $cfg "general.ini") "[AUDIO]`r`nQUIET_WHEN=MINIMIZED ; Silence audio; NONE for Never, MINIMIZED for when minimized, BACKGROUND for when in background`r`n[OTHER]`r`nQUIET_WHEN=BACKGROUND"
+    Set-Content (Join-Path $cfg "dxgi_tweaks.ini") "[COMMON]`r`nBACKGROUND_PAUSE=0 ; Idle in background (lowers FPS when AC is in background); 0 for Disabled, 2 for 30 FPS, 1 for 2 FPS"
+    Check "CSP 0.2.11 as it comes: nothing to say" (@(Csp-Background $tk $cd).Count -eq 0)
+    New-Item -ItemType Directory -Force $own | Out-Null
+    Set-Content (Join-Path $own "general.ini") "[AUDIO]`r`nQUIET_WHEN=BACKGROUND"
+    $b = @(Csp-Background $tk $cd)
+    Check "silent in the background" ($b.Count -eq 1 -and $b[0] -match "Silence audio.*Never")
+    Set-Content (Join-Path $own "dxgi_tweaks.ini") "[COMMON]`r`nBACKGROUND_PAUSE=1"
+    $b = @(Csp-Background $tk $cd)
+    Check "slow in the background too" ($b.Count -eq 2 -and $b[1] -match "Idle in background.*Disabled")
+    Set-Content (Join-Path $own "general.ini") "[AUDIO]`r`nQUIET_WHEN=NONE"
+    Set-Content (Join-Path $own "dxgi_tweaks.ini") "[COMMON]`r`nBACKGROUND_PAUSE=0"
+    Check "set right: nothing to say" (@(Csp-Background $tk $cd).Count -eq 0)
+    Add-Content (Join-Path $cfg "dxgi_tweaks.ini") "SOME_NAME=1 ; Use efficiency mode in background (Windows 11); 1 or 0"
+    $b = @(Csp-Background $tk $cd)
+    Check "CSP 0.3's efficiency mode, whatever its name" ($b.Count -eq 1 -and $b[0] -match "efficiency mode")
+    Add-Content (Join-Path $own "dxgi_tweaks.ini") "SOME_NAME=0"
+    Check "and switched off" (@(Csp-Background $tk $cd).Count -eq 0)
     Check "free space is a number" ((Free-GB $t) -gt 0)
     Check "an incomplete download is noticed" ((Missing-Parts $t) -contains "gta\GtaAcLink.asi")
     $h = Source-Hash (Join-Path $PSScriptRoot "..\tools\gtaextract")

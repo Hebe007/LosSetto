@@ -1,4 +1,5 @@
 #include "settings.hpp"
+#include "keys.hpp"
 #include "pattern.hpp"
 #include <algorithm>
 #include <cctype>
@@ -63,7 +64,43 @@ void SettingsMenu::move(int d) {
   }
 }
 
-void SettingsMenu::tick(double, bool allowed) {
+// Enter on a key line: the next key becomes it, once it's let go again (sooner, and it would do its new job at once)
+void SettingsMenu::chooseKey(double now) {
+  const size_t kNone = static_cast<size_t>(-1);
+  Entry& e = entries_[waiting_];
+  int held = ui_.heldKey();
+  if (!ready_) {
+    ready_ = held == 0;
+  } else if (held) {
+    if (!picked_) picked_ = held;
+  } else if (picked_) {
+    int code = picked_;
+    picked_ = 0;
+    std::string name = keyName(code);
+    if (name.empty()) { waiting_ = kNone; return; }  // Esc: as it was
+    if (std::find(reserved_.begin(), reserved_.end(), code) != reserved_.end()) {
+      refused_ = name + " is for the menus";
+      waitUntil_ = now + 10;
+      return;
+    }
+    for (size_t i = 0; i < entries_.size(); i++)
+      if (i != waiting_ && entries_[i].code && *entries_[i].code == code) {
+        refused_ = name + " is taken: " + entries_[i].label;
+        waitUntil_ = now + 10;
+        return;
+      }
+    waiting_ = kNone;
+    if (code == *e.code) return;
+    *e.code = code;
+    *e.text = name;
+    save_(e.key, name);
+    if (e.act) e.act();
+    return;
+  }
+  if (now > waitUntil_) waiting_ = kNone;
+}
+
+void SettingsMenu::tick(double now, bool allowed) {
   if (open_ && typing_ < entries_.size()) {  // GTA's keyboard is up: every key is its (F6 too) until it's done
     ui_.blockPhone();
     std::string typed;
@@ -81,6 +118,13 @@ void SettingsMenu::tick(double, bool allowed) {
     if (ok && name != *t.text) { *t.text = name; save_(t.key, name); }
     return;  // the Enter that closed the keyboard isn't the menu's
   }
+  if (open_ && waitingForKey()) {  // every key is a choice now, the menu's own too
+    ui_.blockPhone();
+    ui_.blockControls();
+    chooseKey(now);
+    draw();
+    return;
+  }
   if (ui_.keyPressed(RaceWorld::kSettings) && (allowed || open_)) {
     open_ = !open_;
     if (open_ && !selectable(sel_)) move(1);
@@ -96,6 +140,14 @@ void SettingsMenu::tick(double, bool allowed) {
   Entry& e = entries_[sel_];
   if (heading(sel_)) {  // a section: Enter or Left/Right opens or closes it
     if (d || enter) toggleSection(sel_);
+  } else if (e.code) {  // a key: Enter, then the new one
+    if (enter) {
+      waiting_ = sel_;
+      picked_ = 0;
+      ready_ = false;
+      refused_.clear();
+      waitUntil_ = now + 10;
+    }
   } else if (e.text) {  // a name: Left/Right through the choices, Enter types one
     if (d && e.choices && !e.choices->empty()) {
       const auto& c = *e.choices;
@@ -150,8 +202,14 @@ void SettingsMenu::draw() {
   ui_.textStyled(cx, y + 0.006f, "GTA AC LINK - SETTINGS", 0.55f, A::kAlignCentre, 255, 255, 255);
   y += 0.05f;
   ui_.box(cx, y + 0.014f, w, 0.028f, 0, 0, 0, 220);
-  ui_.textStyled(x0 + 0.008f, y + 0.002f, "Settings apply at once", 0.32f, A::kAlignLeft, 200, 200, 200);
-  ui_.textStyled(x0 + w - 0.008f, y + 0.002f, "Enter: open/close", 0.32f, A::kAlignRight, 200, 200, 200);
+  if (waitingForKey()) {
+    ui_.textStyled(x0 + 0.008f, y + 0.002f, refused_.empty() ? "The new key:" : refused_, 0.32f, A::kAlignLeft, 255, 215, 70);
+  } else {
+    bool key = sel_ < entries_.size() && entries_[sel_].code;
+    ui_.textStyled(x0 + 0.008f, y + 0.002f, "Settings apply at once", 0.32f, A::kAlignLeft, 200, 200, 200);
+    ui_.textStyled(x0 + w - 0.008f, y + 0.002f, key ? "Enter: another key" : "Enter: open/close", 0.32f, A::kAlignRight, 200,
+                   200, 200);
+  }
   y += 0.028f;
   for (size_t r = first; r < rows.size() && r < first + kLines; r++, y += rowH) {
     size_t i = rows[r];
@@ -170,15 +228,17 @@ void SettingsMenu::draw() {
     ui_.box(x0 + 0.002f, y + rowH / 2, 0.004f, rowH, c[0], c[1], c[2], 255);  // the section's colour at the edge
     int t = chosen ? 20 : 255;
     ui_.textStyled(x0 + 0.012f, y + 0.004f, e.label, 0.34f, A::kAlignLeft, t, t, t);
-    std::string v = e.act ? (armed_ == i ? "Enter again to do it" : "Enter")
+    std::string v = e.code ? (waiting_ == i ? "press a key..." : format(e))
+                    : e.act ? (armed_ == i ? "Enter again to do it" : "Enter")
                     : chosen ? "< " + format(e) + " >" : format(e);
     int r2 = t, g = t, b = t;
     if (e.b && !chosen) { r2 = *e.b ? 90 : 230; g = *e.b ? 220 : 90; b = *e.b ? 110 : 90; }  // on green, off red
     ui_.textStyled(x0 + w - 0.008f, y + 0.004f, v, 0.34f, A::kAlignRight, r2, g, b);
   }
   ui_.box(cx, y + 0.016f, w, 0.032f, 0, 0, 0, 220);
-  ui_.textStyled(cx, y + 0.004f, "Up/Down choose   Left/Right change   " + openKey_ + " close", 0.3f, A::kAlignCentre, 220,
-                 220, 220);
+  ui_.textStyled(cx, y + 0.004f, waitingForKey() ? "Press the new key   Esc keeps " + *entries_[waiting_].text
+                                                 : "Up/Down choose   Left/Right change   " + openKey_ + " close",
+                 0.3f, A::kAlignCentre, 220, 220, 220);
   if (!file_.empty()) ui_.textStyled(cx, y + 0.034f, "saved to " + file_, 0.26f, A::kAlignCentre, 180, 180, 180);
 }
 
@@ -218,7 +278,7 @@ DialPrompt::Result DialPrompt::tick() {
   ui_.textStyled(cx, top + 0.072f, b, 0.6f, A::kAlignCentre, 255, 215, 70);
   ui_.textStyled(cx, top + 0.122f, "The needle now points where that number should be - not on it? Up/Down move it",
                  0.28f, A::kAlignCentre, 230, 230, 230);
-  ui_.textStyled(cx, top + 0.152f, "Left/Right number   Up/Down needle   Enter save   F6 later", 0.3f, A::kAlignCentre, 190,
-                 190, 190);
+  ui_.textStyled(cx, top + 0.152f, "Left/Right number   Up/Down needle   Enter save   " + openKey + " later", 0.3f,
+                 A::kAlignCentre, 190, 190, 190);
   return kWaiting;
 }

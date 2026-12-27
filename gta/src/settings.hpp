@@ -18,6 +18,7 @@ class SettingsMenu {
     std::string* text = nullptr;                     // ... or a name: Left/Right step through choices,
     const std::vector<std::string>* choices = nullptr;  // Enter types one with GTA's keyboard
     const std::vector<std::string>* names = nullptr;  // a number (min, min + 1, ...) shown by these names
+    int* code = nullptr;  // ... or a key: its Windows code (text: its name). Enter, then the new key; act: it changed
   };
   using Save = std::function<void(const std::string& key, const std::string& value)>;
   SettingsMenu(RaceWorld& ui, Save save, std::string openKey = "F6", std::string file = "")
@@ -27,6 +28,9 @@ class SettingsMenu {
   // allowed: false while another menu (the race menu) is open
   void tick(double now, bool allowed);
   bool isOpen() const { return open_; }
+  bool waitingForKey() const { return waiting_ < entries_.size(); }  // a new key is being chosen
+  void reserveKey(int code) { reserved_.push_back(code); }           // the menus' own keys: can't be chosen
+  void setOpenKey(const std::string& name) { openKey_ = name; }
   // the sections shown open (titles separated by '|', as saved under "menu_open"); all others start closed
   void setOpenSections(const std::string& csv);
   // the chosen line's key while the menu is open ("" if closed): the dial settings hold GTA's needle for comparing
@@ -40,6 +44,7 @@ class SettingsMenu {
   bool selectable(size_t i) const { return shown(i); }
   void toggleSection(size_t i);
   void move(int d);
+  void chooseKey(double now);
   void draw();
   RaceWorld& ui_;
   Save save_;
@@ -47,6 +52,14 @@ class SettingsMenu {
   std::vector<Entry> entries_;
   std::vector<std::string> openSections_;  // titles of the open sections
   size_t typing_ = static_cast<size_t>(-1);  // the line GTA's keyboard is typing for
+  // choosing a key: the line it's for, the key pressed (0: none yet), if the Enter that began it is let go, when it
+  // gives up, and why the last key was refused
+  size_t waiting_ = static_cast<size_t>(-1);
+  int picked_ = 0;
+  bool ready_ = false;
+  double waitUntil_ = 0;
+  std::string refused_;
+  std::vector<int> reserved_;
   bool open_ = false;
   size_t sel_ = 0;
   size_t armed_ = static_cast<size_t>(-1);  // an action asked for once: the next press does it
@@ -60,6 +73,7 @@ constexpr float kMinNeedle = 0.3f, kMaxNeedle = 1.2f;  // GTA's needle value at 
 class DialPrompt {
  public:
   explicit DialPrompt(RaceWorld& ui) : ui_(ui) {}
+  std::string openKey = "F6";  // the settings key's name
   // start: the dial end to begin with; needle: the needle's value at it (<= 0: worked out from the dial)
   void ask(const std::string& car, float start, float needle = -1);
   void close() { open_ = false; }
