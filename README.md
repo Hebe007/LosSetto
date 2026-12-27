@@ -5,6 +5,8 @@ pedestrians. Assetto Corsa (with Custom Shaders Patch) runs hidden and simulates
 invisible copy of GTA's roads, built on your PC from your own GTA V files. GTA shows the car and everything around
 it, and a GTA script makes the GTA car follow the AC car.
 
+**Already playing?** See [what's new](https://github.com/Hebe007/LosSetto/releases/latest) and [how to update](#updating).
+
 **Los Setto is free.** If you enjoy it, you can [buy me a coffee](https://ko-fi.com/hebe007) ☕
 
 Free and open source ([MIT](LICENSE)), single player only. **Still work in progress, offered as is:** it works well on
