@@ -84,7 +84,8 @@ void Puppet::tick(double now, const volatile LinkState* raw, const std::string& 
 
   bool plainKey = g_.linkKeyPressed(), matchKey = g_.linkMatchKeyPressed();  // F8 / Shift+F8
   if (plainKey || matchKey) {
-    if (linked()) unlink("GTA link off", now);
+    if (swapToLookalike(f, now, cmd, matchKey)) {}  // in a car already: another one in its place
+    else if (linked()) unlink("GTA link off" + (matchKey ? alreadyLookalike(f) : ""), now);
     else if (outsideAt_ > 0) {
       outsideAt_ = 0;
       say("GTA link: cancelled", now);
@@ -94,7 +95,7 @@ void Puppet::tick(double now, const volatile LinkState* raw, const std::string& 
       pendingSpawned_ = false;
       say("GTA link: cancelled", now);
     }
-    else if (cmd && f.connected && f.fresh && g_.playerVehicle()) requestTeleport(g_.playerVehicle(), cmd, now);
+    else if (cmd && f.connected && f.fresh && g_.playerVehicle()) relink(f, g_.playerVehicle(), now, cmd, matchKey);
     else link(f, now, raw ? "data rejected: " + f.problem : shmStatus, matchKey || opt_.matchCar);
   }
   if (outsideAt_ > 0 && now >= outsideAt_) {  // out of the building a moment ago: now the car (you in it)
@@ -140,6 +141,7 @@ void Puppet::tick(double now, const volatile LinkState* raw, const std::string& 
         }
       } else if (f.connected && f.fresh) {
         if (calPending_) calPending_ = now < calUntil_ && !calibrate(f, now);
+        else if (now < calUntil_) settleHeight(f, now);
         // AC moved its car far by itself just after it fell through or rolled onto its roof: that's AC putting it
         // back at the track's start (somewhere you never drove). Bring it back to the road instead.
         // (sideways: a car put back up through the hole moves only up). Only a jump its speed can't explain, to a
@@ -866,9 +868,86 @@ void Puppet::adopt(const LinkFrame& f, double now, const std::string& why) {
   bumps_.reset();
   lastOnGround_.known = false;
   calPending_ = !calibrate(f, now);
-  calUntil_ = now + 5.0;
+  calUntil_ = now + kHeightSeconds;
+  steadySince_ = -1;
   if (calPending_) say("GTA link on (" + opt_.linkKey + " to turn off) - measuring height...", now);
   if (!why.empty()) say(why + ". " + msg_, now);
+}
+
+CarMatch Puppet::lookalikeOf(const LinkFrame& f) const {
+  CarInfo car{f.carName, f.carTitle, f.carBrand, f.carTags, f.carBhp, f.carKg, f.carYear};
+  return matchCar(car, opt_.matchList);
+}
+
+static std::string acCarName(const LinkFrame& f) { return f.carTitle.empty() ? f.carName : f.carTitle; }
+
+// " (this GTA car already looks most like your ...)" if it does: else Shift+F8 seems to do nothing
+std::string Puppet::alreadyLookalike(const LinkFrame& f) {
+  int in = g_.playerVehicle();
+  if (!in || !f.connected || !g_.isModel(in, lookalikeOf(f).model)) return "";
+  return " (this GTA car already looks most like your " + acCarName(f) + ")";
+}
+
+// the GTA car you're in, linked (the AC car is moved to it)
+void Puppet::relink(const LinkFrame& f, int in, double now, volatile LinkCommand* cmd, bool lookalike) {
+  CarMatch m = lookalikeOf(f);
+  lookalike_ = lookalike && g_.isModel(in, m.model);  // only the look, as when it was spawned
+  matchLine_ = lookalike_ ? "car: " + acCarName(f) + " -> " + m.model + " (" + m.why + ")" : "";
+  bool missing = lookalike && !g_.hasModel(m.model);
+  requestTeleport(in, cmd, now);
+  if (missing) say("GTA link: No " + m.model + " in this GTA - keeping this car. " + msg_, now);
+}
+
+// Shift+F8 in a car (28 Dec: it linked that same car again, or only switched the link off: no difference to see). A car
+// we made for you becomes the lookalike where it stands; one of your own stays and the lookalike comes next to it. With
+// F6 "GTA car like the AC car" on, F8 does the same to a car we made. False: nothing to swap, the key does its usual.
+bool Puppet::swapToLookalike(const LinkFrame& f, double now, volatile LinkCommand* cmd, bool shift) {
+  int in = g_.playerVehicle();
+  if (!in || !cmd || !f.connected || !f.fresh || pendingVeh_ || followVeh_ || outsideAt_ > 0) return false;
+  if (g_.playerDeadOrArrested() || (linked() && in != veh_)) return false;
+  bool ours = in == madeVeh_;
+  if (!shift && !(opt_.matchCar && ours && !linked())) return false;
+  CarMatch m = lookalikeOf(f);
+  if (g_.isModel(in, m.model)) return false;
+  if (!g_.hasModel(m.model)) {
+    if (linked()) say("GTA link: No " + m.model + " in this GTA - keeping this car", now);
+    return linked();
+  }
+  Vec3 at = g_.position(in), fwd = g_.forward(in);
+  float len = std::hypot(fwd.x, fwd.y);
+  if (len > 1e-3f) { fwd.x /= len; fwd.y /= len; } else { fwd = {0, 1, 0}; }
+  float heading = std::atan2(-fwd.x, fwd.y) * 180.f / 3.14159265f;  // GTA forward = (-sin h, cos h)
+  if (!ours) {  // next to it: the road's side first
+    Vec3 road;
+    float roadHeading = 0, side = 1;  // 1 = right (fwd.y, -fwd.x)
+    if (g_.roadNear(at, kRoadNear, road, roadHeading) && (road.x - at.x) * fwd.y - (road.y - at.y) * fwd.x < 0) side = -1;
+    Vec3 one{at.x + side * fwd.y * kBesideYou, at.y - side * fwd.x * kBesideYou, at.z};
+    Vec3 other{at.x - side * fwd.y * kBesideYou, at.y + side * fwd.x * kBesideYou, at.z};
+    if (g_.spotFree(one, kSpawnClear)) at = one;
+    else if (g_.spotFree(other, kSpawnClear)) at = other;
+    else {
+      say("GTA link: no room next to your car for the " + m.model + " - drive on a bit and try again", now);
+      return true;
+    }
+  }
+  g_.linkStep("Shift+F8 in a car: spawning the lookalike", true);
+  cmd_ = cmd;
+  if (linked()) unlink("GTA link off", now);  // the AC car's own weight and speed back, the old car an ordinary one
+  int v = g_.spawnVehicle(m.model, at, heading);
+  if (!v) {
+    say("GTA link: could not spawn " + m.model, now);
+    return true;
+  }
+  g_.linkStep("spawned " + g_.modelName(v));
+  g_.putPlayerIn(v);
+  g_.linkStep("you in it");
+  if (ours && g_.exists(in)) g_.deleteVehicle(in);  // (same frame as the new one came: they never push each other)
+  madeVeh_ = v;
+  lookalike_ = true;
+  matchLine_ = "car: " + acCarName(f) + " -> " + m.model + " (" + m.why + ")";
+  requestTeleport(v, cmd, now);
+  pendingSpawned_ = true;
+  return true;
 }
 
 void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, bool lookalike) {
@@ -912,11 +991,19 @@ void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, 
       at = road;
       heading = roadHeading;
       here = true;
-      if (!g_.spotFree(at, kSpawnClear)) {  // a car on that spot (traffic): the road's edge on your side, else beside you
-        float h = footHeading * 3.14159265f / 180.f;
-        Vec3 beside{foot.x + std::cos(h) * kBesideYou, foot.y + std::sin(h) * kBesideYou, foot.z};
-        if (g_.spotFree(edge, kSpawnClear)) at = edge;
-        else if (!inside && g_.spotFree(beside, kSpawnClear)) at = beside;
+      // a car on that spot (traffic), or you (28 Dec: the car appeared around you; not when you're put in it): the
+      // road's edge on your side, else beside you
+      auto clear = [&](Vec3 p) {
+        return g_.spotFree(p, kSpawnClear) &&
+               (inside || cameOut_ || std::hypot(p.x - foot.x, p.y - foot.y) >= kSpawnClear);
+      };
+      if (!clear(at)) {
+        float h = footHeading * 3.14159265f / 180.f;  // GTA: forward (-sin, cos), right (cos, sin)
+        Vec3 right{foot.x + std::cos(h) * kBesideYou, foot.y + std::sin(h) * kBesideYou, foot.z};
+        Vec3 left{foot.x - std::cos(h) * kBesideYou, foot.y - std::sin(h) * kBesideYou, foot.z};
+        if (clear(edge)) at = edge;
+        else if (!inside && clear(right)) at = right;
+        else if (!inside && clear(left)) at = left;
       }
     } else if (!inside) {
       float h = footHeading * 3.14159265f / 180.f;  // GTA: forward (-sin, cos), right (cos, sin)
@@ -925,13 +1012,16 @@ void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, 
       here = true;
     }
   }
-  int v = 0;
+  int v = 0, inTheWay = 0;  // the car we made last time, still standing right where the new one comes: it goes
+  if (madeVeh_ && g_.exists(madeVeh_)) {
+    Vec3 old = g_.position(madeVeh_);
+    if (std::hypot(old.x - at.x, old.y - at.y) < kSpawnClear && std::fabs(old.z - at.z) < kSpawnClear) inTheWay = madeVeh_;
+  }
   g_.linkStep(std::string("F8: spawning ") + (lookalike ? "the lookalike" : model_) + (inside ? " (from a building)" : ""),
               !cameOut_);
   if (lookalike) {  // the GTA car that looks most like the AC car (car_match.hpp)
-    CarInfo car{f.carName, f.carTitle, f.carBrand, f.carTags, f.carBhp, f.carKg, f.carYear};
-    CarMatch m = matchCar(car, opt_.matchList);
-    matchLine_ = "car: " + (f.carTitle.empty() ? f.carName : f.carTitle) + " -> " + m.model + " (" + m.why + ")";
+    CarMatch m = lookalikeOf(f);
+    matchLine_ = "car: " + acCarName(f) + " -> " + m.model + " (" + m.why + ")";
     v = g_.spawnVehicle(m.model, at, heading);
     lookalike_ = v != 0;
     if (!v) {
@@ -948,6 +1038,8 @@ void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, 
     say("GTA link: could not spawn " + model_, now);
     return;
   }
+  if (inTheWay && inTheWay != v) g_.deleteVehicle(inTheWay);
+  madeVeh_ = v;
   g_.linkStep("spawned " + g_.modelName(v));
   if (here) {  // linked once the AC car is there (finishTeleport -> adopt)
     if (inside || cameOut_) {  // out of the building, into the car
@@ -973,7 +1065,8 @@ void Puppet::link(const LinkFrame& f, double now, const std::string& shmStatus, 
   bumps_.reset();
   lastOnGround_.known = false;
   calPending_ = !calibrate(f, now);
-  calUntil_ = now + 5.0;
+  calUntil_ = now + kHeightSeconds;
+  steadySince_ = -1;
   if (calPending_) say("GTA link on (" + opt_.linkKey + " to turn off) - measuring height...", now);
   if (!note.empty()) say("GTA link: " + note + msg_, now);
 }
@@ -1015,20 +1108,54 @@ bool Puppet::offMap(Vec3 p) {
   return g_.groundZ({p.x, p.y, p.z + 50.f}, gz) && isOffSurface(p.z, gz);
 }
 
-bool Puppet::calibrate(const LinkFrame& f, double now) {
-  float acH = f.rideHeight;
-  if (acH <= 0.05f) {
-    // AC didn't say: the car is standing on the road, so measure AC's position against GTA's ground.
-    float gz;
-    Vec3 p = f.pose.pos;
-    if (!g_.groundZ({p.x, p.y, p.z + 1.5f}, gz) || p.z - gz <= -0.2f || p.z - gz >= 1.5f) return false;
-    acH = p.z - gz;
+// how high the AC car's own position is above the road; false = not known here
+bool Puppet::acHeight(const LinkFrame& f, float& acH) {
+  acH = f.rideHeight;
+  if (acH > 0.05f) return true;
+  // AC didn't say: the car is standing on the road, so measure AC's position against GTA's ground.
+  float gz;
+  Vec3 p = f.pose.pos;
+  if (!g_.groundZ({p.x, p.y, p.z + 1.5f}, gz) || p.z - gz <= -0.2f || p.z - gz >= 1.5f) return false;
+  acH = p.z - gz;
+  return true;
+}
+
+// The first height is taken as AC puts its car down, so the GTA car is right at once on a flat road. On a slope the AC
+// car still drops and tilts then (28 Dec: 0.42 instead of 0.00, the GTA car pushed into the road): once the height has
+// stayed the same for a moment, that one counts.
+void Puppet::settleHeight(const LinkFrame& f, double now) {
+  float acH;
+  if (!acHeight(f, acH)) { steadySince_ = -1; return; }
+  if (steadySince_ < 0 || std::fabs(acH - steadyH_) > kHeightSteady) {
+    steadySince_ = now;
+    steadyH_ = acH;
+    return;
   }
+  if (now - steadySince_ < kHeightSteadySeconds) return;
+  calUntil_ = now;  // settled: this is it until the next link
+  if (std::fabs(acH - acH_) <= kHeightSteady) return;
+  std::string shown = msg_;
+  double until = msgUntil_;
+  size_t at = shown.find(heightMsg_);
+  calibrate(f, now);
+  if (at != std::string::npos) {
+    say(shown.substr(0, at) + msg_, now);  // ("No ... in this GTA" and the like stays)
+  } else {  // something else on the screen by now: that stays
+    msg_ = shown;
+    msgUntil_ = until;
+  }
+}
+
+bool Puppet::calibrate(const LinkFrame& f, double now) {
+  float acH;
+  if (!acHeight(f, acH)) return false;
+  acH_ = acH;
   lift_ = (gtaH_ > 0 ? gtaH_ - acH : 0.f) + opt_.heightTrim;
   char m[256];
   std::snprintf(m, sizeof m, "GTA link on (%s to turn off) - height AC %.2f m, GTA %.2f m, lift %+.2f m  [GTA %s, link v%u, built %s %s]",
                 opt_.linkKey.c_str(), acH, gtaH_, lift_, opt_.gameVersion.empty() ? "?" : opt_.gameVersion.c_str(),
                 LINK_VERSION, __DATE__, __TIME__);
+  heightMsg_ = m;
   say(m, now);
   return true;
 }

@@ -92,6 +92,8 @@ class ShvGame : public Game {
   }
   bool setSteerLock(int vehicle, float rad) override { return mem_.setSteerLock(vehicle, rad); }
   std::string modelName(int vehicle) override;
+  bool hasModel(const std::string& model) override;
+  bool isModel(int vehicle, const std::string& model) override;
   float speedCapKmh(int vehicle) override;
   std::string holesFile;  // set by main: next to the .asi
   std::string stuckFile;

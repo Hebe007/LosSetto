@@ -1,19 +1,19 @@
 **A small update to Los Setto: Assetto Corsa's physics and force feedback in GTA V.** Free, open source and single player
 only. It's still work in progress, so you might find some flaws.
 
-**New in v0.1.2**
-- **The install guide named the wrong Script Hook V file.** GTA V Enhanced needs `ScriptHookV.dll` and `xinput1_4.dll`. The
-  guide said `dinput8.dll`, which is for the older GTA V Legacy: with only that one, no mod starts. The setup now notices
-  it and says which file to copy. Thanks to EnvironmentalTop5131 for the clear report.
+**New in v0.1.3**
+- **Shift+F8 works in a car too.** It gives you the GTA car that looks most like your Assetto Corsa car, but it only did
+  that on foot: in a car nothing seemed to happen. Now the car Los Setto gave you changes on the spot, also while you're
+  linked. A car you took yourself stays, and the lookalike comes next to it. Thanks to These_Location4540 for the report.
+- **Linking on a slope no longer pushes your car into the road.** Its height is checked again once the car has settled.
+- **F8 on foot no longer puts the car around you** or inside the car you just left.
+
+**Updating?** Download `GtaAcLink.zip` below, unzip it, close both games and double-click `setup.bat`. Your settings, routes
+and records stay, and the track doesn't have to be built again. Coming from an older version? You also get the changes of
+[v0.1.1](https://github.com/Hebe007/LosSetto/releases/tag/v0.1.1) and [v0.1.2](https://github.com/Hebe007/LosSetto/releases/tag/v0.1.2).
 
 **Installed Los Setto, but F6 does nothing in GTA?** Copy `xinput1_4.dll` from the Script Hook V zip next to
-`GTA5_Enhanced.exe` and start GTA again. You don't have to install Los Setto again.
-
-**Does it already work for you?** Then you can skip this version: nothing changed in the game since v0.1.1.
-
-**Updating from v0.1.0?** You also get the [changes of v0.1.1](https://github.com/Hebe007/LosSetto/releases/tag/v0.1.1).
-Download `GtaAcLink.zip` below, unzip it, close both games and double-click `setup.bat`. Your settings, routes and records
-stay, and the track doesn't have to be built again.
+`GTA5_Enhanced.exe` and start GTA again.
 
 **You need:** GTA V Enhanced on PC with [Script Hook V](https://www.dev-c.com/gtav/scripthookv/), Assetto Corsa with
 [Content Manager](https://acstuff.club/app/) and [Custom Shaders Patch](https://acstuff.club/patch/), about 10 GB of

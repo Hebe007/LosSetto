@@ -70,7 +70,7 @@ To hear about new versions: on GitHub, click **Watch**, **Custom**, **Releases**
 | Key | Does |
 |---|---|
 | F8 | link (or take over the GTA car you're in); again: unlink |
-| Shift+F8 | link with the GTA car that looks most like your AC car |
+| Shift+F8 | link with the GTA car that looks most like your AC car (on foot or in a car) |
 | F6 | settings menu |
 | F5 | rewind a few seconds |
 | F9 | put the car back on its wheels here |

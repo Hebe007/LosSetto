@@ -23,6 +23,9 @@ constexpr float kTeleportUnlinkMeters = 20.f;  // GTA moved the car this far by 
 constexpr float kStandingKmh = 10.f;   // AC's car put back at its start stands (slower than this)
 constexpr double kRoofSeconds = 3.0;   // on its roof or side, (nearly) stopped this long: back on its wheels
 constexpr double kMessageSeconds = 4.0;
+constexpr double kHeightSeconds = 5.0;        // after linking: the AC car's height above the road is looked at this long,
+constexpr double kHeightSteadySeconds = 0.3;  // ... until it has stayed the same this long
+constexpr float kHeightSteady = 0.01f;        // ... (within 1 cm)
 constexpr double kRewindSeconds = 5.0;   // F5 goes back this far (again: further)
 constexpr float kMaxGtaSteerLock = 1.22f;  // radians (70 degrees): as far as GTA's wheels are ever let turn
 constexpr float kGtaSteerShare = 0.75f;    // GTA's wheels turn about 3/4 of its steering input (measured in game)
@@ -140,7 +143,13 @@ class Puppet {
  private:
   void link(const LinkFrame& f, double now, const std::string& shmStatus, bool lookalike);
   void unlink(const std::string& why, double now);
+  bool swapToLookalike(const LinkFrame& f, double now, volatile LinkCommand* cmd, bool shift);
+  void relink(const LinkFrame& f, int in, double now, volatile LinkCommand* cmd, bool lookalike);
+  CarMatch lookalikeOf(const LinkFrame& f) const;
+  std::string alreadyLookalike(const LinkFrame& f);
   bool calibrate(const LinkFrame& f, double now);
+  bool acHeight(const LinkFrame& f, float& acH);
+  void settleHeight(const LinkFrame& f, double now);
   bool offMap(Vec3 carPos);
   void requestTeleport(int vehicle, volatile LinkCommand* cmd, double now, float knownGround = NAN);
   void followTeleport(const LinkFrame& f, double now);  // a trainer moved the car: wait for ground, move AC there
@@ -221,6 +230,7 @@ class Puppet {
   int hitsSent_ = 0;
   int snags_ = 0;  // hits whose direction came from the car bodies, not GTA's push (wheels clipping)
   bool adopted_ = false;       // the car you were in, not one we spawned
+  int madeVeh_ = 0;            // the last car we spawned for you (Shift+F8 swaps it; your own cars stay)
   int pendingVeh_ = 0;         // waiting for the AC app to move the AC car here
   bool pendingSpawned_ = false;  // ... and it's a car we spawned where you stood (deleted on unlink)
   double outsideAt_ = 0;       // F8 in a building: you were put out at the road, the car comes at this time
@@ -243,7 +253,11 @@ class Puppet {
   double pendingSince_ = 0;
   float gtaH_ = 0;
   bool calPending_ = false;
-  double calUntil_ = 0;
+  double calUntil_ = 0;        // the height is measured until then, or until it has settled
+  float acH_ = 0;              // the AC car's height the lift was worked out with
+  float steadyH_ = 0;          // ... and the one measured since steadySince_ (-1: none yet)
+  double steadySince_ = -1;
+  std::string heightMsg_;      // the link message with it
   LinkClient client_;
   int veh_ = 0;
   bool haveLast_ = false;

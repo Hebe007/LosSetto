@@ -529,6 +529,15 @@ bool ShvGame::takeHit(int v, Hit& out) {
   return true;
 }
 
+bool ShvGame::hasModel(const std::string& model) {
+  Hash h = nat::getHashKey(model.c_str());
+  return nat::isModelInCdimage(h) && nat::isModelAVehicle(h);
+}
+
+bool ShvGame::isModel(int v, const std::string& model) {
+  return nat::doesEntityExist(v) && nat::getEntityModel(v) == nat::getHashKey(model.c_str());
+}
+
 std::string ShvGame::modelName(int v) {
   Hash m = nat::getEntityModel(v);
   const char* n = nat::getDisplayNameFromVehicleModel(m);

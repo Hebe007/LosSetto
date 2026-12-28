@@ -314,6 +314,10 @@ A GTA model your game doesn't have falls back to your usual car (it says so). Th
 car keeps its own weight and top speed (the GTA-vehicle weight settings don't apply). car_match.txt is read when GTA
 starts: restart GTA after editing it.
 
+It works on foot and in a car, linked or not. The car Los Setto gave you changes into the lookalike where it stands. A
+car you took yourself stays, and the lookalike comes next to it (F8 links your own car, as before). Already in the
+lookalike? Then Shift+F8 links or unlinks that car.
+
 ## Triple screens
 A player runs Los Setto on three 1440p screens with Nvidia Surround. Other triple setups haven't been
 tested yet: let us know how it goes!

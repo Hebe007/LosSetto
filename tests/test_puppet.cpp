@@ -3,6 +3,7 @@
 #include "puppet.hpp"
 #include "speed_fx.hpp"
 #include "car_match.hpp"
+#include <map>
 #include "measured_steering.hpp"
 #include <cmath>
 #include <vector>
@@ -45,14 +46,19 @@ struct FakeGame : Game {
   float nodeHeading = 0;
   bool roadNear(Vec3, float, Vec3& at, float& h) override { if (!hasNode) return false; at = node; h = nodeHeading; return true; }
   Vec3 takenSpot{1e9f, 0, 0};  // a car stands here
-  bool spotFree(Vec3 p, float r) override { return std::hypot(p.x - takenSpot.x, p.y - takenSpot.y) >= r; }
+  bool takenAll = false;            // ... cars everywhere
+  bool spotFree(Vec3 p, float r) override { return !takenAll && std::hypot(p.x - takenSpot.x, p.y - takenSpot.y) >= r; }
   std::vector<int> left;  // cars left standing as ordinary GTA cars
   void leaveCar(int v) override { left.push_back(v); }
   std::set<std::string> missingModels;  // GTA has no such model
   int spawnVehicle(const std::string& m, Vec3 p, float) override {
     if (missingModels.count(m)) return 0;
-    spawnedModel = m; pos = p; alive.push_back(nextHandle); return nextHandle;
+    spawnedModel = m; pos = p; alive.push_back(nextHandle); models[nextHandle] = m; spawns++; return nextHandle++;
   }
+  std::map<int, std::string> models;  // what each car is
+  int spawns = 0;
+  bool hasModel(const std::string& m) override { return !missingModels.count(m); }
+  bool isModel(int v, const std::string& m) override { auto it = models.find(v); return it != models.end() && it->second == m; }
   void putPlayerIn(int v) override { inVehicle = v; }
   bool exists(int v) override { for (int a : alive) if (a == v) return true; return false; }
   void deleteVehicle(int v) override { std::erase(alive, v); if (inVehicle == v) inVehicle = 0; }
@@ -399,6 +405,58 @@ TEST_CASE("if GTA's ground isn't loaded at link time, keeps trying and lifts onc
   acWrite({0, 30, 0}); p.tick(1.048, &shm);
   CHECK(g.lastPose.pos.z == doctest::Approx(30.46f));
   CHECK(p.message().find("lift +0.46") != std::string::npos);
+}
+
+// 28 Dec, in GTA (Countach S1, a sloped alley): the height was taken the moment AC put its car down, still dropping
+// and tilting onto the slope (0.42 instead of 0.00), and kept: the GTA car was pushed into the road
+TEST_CASE("height taken while the AC car still drops onto its wheels: taken again once it has settled") {
+  shm = {}; FakeGame g; Puppet p(g, "torero");
+  g.originH = 0.49f; g.ground = 30;
+  double t = 1.0;
+  acWrite({0, 30.42f, 0}); g.key = true; p.tick(t, &shm);
+  CHECK(p.message().find("AC 0.42") != std::string::npos);
+  for (int i = 1; i <= 25; i++) { acWrite({0, 30.42f * (1 - i / 25.f) + 30.f * (i / 25.f), 0}); p.tick(t += 0.016, &shm); }
+  for (int i = 0; i < 40; i++) { acWrite({0, 30, 0}); p.tick(t += 0.016, &shm); }
+  CHECK(g.lastPose.pos.z == doctest::Approx(30.49f).epsilon(0.0005));
+  CHECK(p.message().find("lift +0.49") != std::string::npos);
+}
+
+TEST_CASE("height sent by AC while its wheels still hang: the settled one counts, what the message said besides stays") {
+  shm = {}; FakeGame g; Puppet p(g, "nosuchcar");
+  g.missingModels = {"nosuchcar"};
+  g.originH = 0.55f;
+  double t = 1.0;
+  acWrite({0, 30, 0}, 0.45f); g.key = true; p.tick(t, &shm);
+  for (int i = 1; i <= 10; i++) { acWrite({0, 30, 0}, 0.45f - 0.015f * i); p.tick(t += 0.016, &shm); }
+  for (int i = 0; i < 40; i++) { acWrite({0, 30, 0}, 0.30f); p.tick(t += 0.016, &shm); }
+  CHECK(g.lastPose.pos.z == doctest::Approx(30.25f).epsilon(0.0005));
+  CHECK(p.message().find("lift +0.25") != std::string::npos);
+  CHECK(p.message().find("No nosuchcar in this GTA") != std::string::npos);
+}
+
+TEST_CASE("height settling while something else is on the screen: that message stays") {
+  shm = {}; LinkCommand c{}; FakeGame g; Puppet p(g, "torero");
+  g.originH = 0.49f; g.ground = 30;
+  double t = 1.0;
+  acWrite({0, 30.42f, 0}); g.key = true; p.tick(t, &shm, "", &c);
+  g.reset = true;  // F9 right after linking
+  acWrite({0, 30, 0}); p.tick(t += 0.016, &shm, "", &c);
+  std::string other = p.message();
+  REQUIRE(other.find("lift") == std::string::npos);
+  for (int i = 0; i < 40; i++) { acWrite({0, 30, 0}); p.tick(t += 0.016, &shm, "", &c); }
+  CHECK(p.message() == other);
+  CHECK(g.lastPose.pos.z == doctest::Approx(30.49f).epsilon(0.0005));  // the height is right all the same
+}
+
+TEST_CASE("height settled: it stays, a kerb or a bump a moment later changes nothing") {
+  shm = {}; FakeGame g; Puppet p(g, "torero");
+  g.originH = 0.49f; g.ground = 30;
+  double t = 1.0;
+  acWrite({0, 30, 0}); g.key = true; p.tick(t, &shm);
+  for (int i = 0; i < 40; i++) { acWrite({0, 30, 0}); p.tick(t += 0.016, &shm); }
+  g.ground = 29.85f;  // beside a kerb
+  for (int i = 0; i < 60; i++) { acWrite({0, 30, 0}); p.tick(t += 0.016, &shm); }
+  CHECK(g.lastPose.pos.z == doctest::Approx(30.49f).epsilon(0.0005));
 }
 
 TEST_CASE("steers the GTA car's wheels from AC's steering (right in AC = right in GTA)") {
@@ -1733,6 +1791,171 @@ TEST_CASE("a lookalike GTA can't spawn: the usual car, and it says so") {
   acTitle = acBrand = "";
 }
 
+// 28 Dec: Shift+F8 only worked on foot (These_Location4540: "I tried it but saw no difference"): in a car it linked
+// that same car again, and while linked it only switched the link off
+static void arrive(Puppet& p, double now) {  // the AC app moves the AC car where it was asked, and says so
+  acAck(cmd.teleportId, 1);
+  acWrite({cmd.pos[0], cmd.pos[1], cmd.pos[2]});
+  p.tick(now, &shm, "", &cmd);
+}
+
+TEST_CASE("Shift+F8 while linked in another car: that car becomes the lookalike, right there") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350"); g.ground = 29.5f;
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({100, 30, -200}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  REQUIRE(p.linked());
+  int first = g.inVehicle;
+  g.matchKey = true; acWrite({100, 30, -200}); p.tick(2.0, &shm, "", &cmd);
+  CHECK(g.spawnedModel == "sentinel3");
+  CHECK(g.pos.x == doctest::Approx(100));
+  CHECK(g.pos.y == doctest::Approx(200));
+  CHECK(g.inVehicle != first);        // you in the new one
+  CHECK(g.exists(g.inVehicle));
+  CHECK_FALSE(g.exists(first));       // the old one was ours: gone
+  arrive(p, 2.1);
+  REQUIRE(p.linked());
+  CHECK(p.vehicle() == g.inVehicle);
+  g.matchKey = true; acWrite({100, 30.5f, -200}); p.tick(3.0, &shm, "", &cmd);  // again: it is the lookalike
+  CHECK_FALSE(p.linked());            // off, as before
+  CHECK(g.spawns == 2);
+  CHECK(p.message().find("looks most like your BMW M3 E30") != std::string::npos);
+  acTitle = acBrand = "";
+}
+
+TEST_CASE("Shift+F8 in the car left from the last link: the lookalike, not the same car again") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350"); g.ground = 29.5f;
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({0, 30, 0}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  g.key = true; acWrite({0, 30, 0}); p.tick(2.0, &shm, "", &cmd);
+  REQUIRE_FALSE(p.linked());
+  int first = g.inVehicle;
+  g.matchKey = true; acWrite({0, 30, 0}); p.tick(3.0, &shm, "", &cmd);
+  CHECK(g.spawnedModel == "sentinel3");
+  CHECK_FALSE(g.exists(first));
+  arrive(p, 3.1);
+  CHECK(p.linked());
+  // off, and Shift+F8 once more: already the lookalike, so that car is linked again (no new one)
+  g.key = true; acWrite({0, 30.5f, 0}); p.tick(4.0, &shm, "", &cmd);
+  REQUIRE_FALSE(p.linked());
+  g.matchKey = true; acWrite({0, 30.5f, 0}); p.tick(5.0, &shm, "", &cmd);
+  arrive(p, 5.1);
+  CHECK(p.linked());
+  CHECK(g.spawns == 2);
+  acTitle = acBrand = "";
+}
+
+TEST_CASE("Shift+F8 in a GTA car of your own: it stays, the lookalike comes next to it; plain F8 still links your car") {
+  for (bool linkedFirst : {false, true}) {
+    shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350");
+    g.alive.push_back(42); g.inVehicle = 42; g.pos = {100, 200, 30}; g.ground = 29.5f;
+    acTitle = "BMW M3 E30"; acBrand = "BMW";
+    acWrite({0, 30, 0});
+    if (linkedFirst) {
+      g.key = true; p.tick(1.0, &shm, "", &cmd);
+      arrive(p, 1.1);
+      REQUIRE(p.vehicle() == 42);
+      g.pos = {100, 200, 30};
+    }
+    g.matchKey = true; acWrite({100, 30, -200}); p.tick(2.0, &shm, "", &cmd);
+    CHECK(g.spawnedModel == "sentinel3");
+    CHECK(std::hypot(g.pos.x - 100, g.pos.y - 200) == doctest::Approx(kBesideYou));
+    CHECK(g.exists(42));
+    CHECK(g.inVehicle != 42);
+    arrive(p, 2.1);
+    CHECK(p.linked());
+    CHECK(p.vehicle() == g.inVehicle);
+    acTitle = acBrand = "";
+  }
+}
+
+TEST_CASE("Shift+F8 in your own car: the lookalike on the road's side of it, the other side when a car stands there") {
+  for (int which = 0; which < 3; which++) {
+    shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350");
+    g.alive.push_back(42); g.inVehicle = 42; g.pos = {100, 200, 30}; g.ground = 29.5f;
+    g.hasNode = true; g.node = {90, 200, 30};  // the road is on your left (facing north)
+    if (which == 1) g.takenSpot = {96, 200, 30};
+    if (which == 2) { g.takenSpot = {100, 200, 30}; g.takenAll = true; }
+    acTitle = "BMW M3 E30"; acBrand = "BMW";
+    acWrite({0, 30, 0}); g.matchKey = true; p.tick(1.0, &shm, "", &cmd);
+    if (which == 2) {
+      CHECK(g.spawns == 0);                // no room: nothing happens, and it says why
+      CHECK(g.inVehicle == 42);
+      CHECK(p.message().find("no room") != std::string::npos);
+    } else {
+      CHECK(g.pos.x == doctest::Approx(which == 0 ? 96 : 104));
+    }
+    acTitle = acBrand = "";
+  }
+}
+
+TEST_CASE("Shift+F8 in a car, but GTA doesn't have the lookalike: you keep your car and link, and it says so") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350"); g.ground = 29.5f;
+  g.missingModels = {"sentinel3"};
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({0, 30, 0}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  int first = g.inVehicle;
+  g.matchKey = true; acWrite({0, 30, 0}); p.tick(2.0, &shm, "", &cmd);
+  CHECK(p.linked());
+  CHECK(p.vehicle() == first);
+  CHECK(p.message().find("sentinel3") != std::string::npos);
+  acTitle = acBrand = "";
+}
+
+TEST_CASE("F6 'GTA car like the AC car' on: F8 swaps the car left from the last link too, but never your own") {
+  shm = {}; cmd = {}; FakeGame g; PuppetOptions o; Puppet p(g, "zr350", o); g.ground = 29.5f;
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({0, 30, 0}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  p.options().matchCar = true;  // switched on while driving
+  g.key = true; acWrite({0, 30, 0}); p.tick(2.0, &shm, "", &cmd);
+  CHECK_FALSE(p.linked());      // F8 still switches the link off
+  g.key = true; acWrite({0, 30, 0}); p.tick(3.0, &shm, "", &cmd);
+  CHECK(g.spawnedModel == "sentinel3");
+  arrive(p, 3.1);
+  CHECK(p.linked());
+  g.key = true; acWrite({0, 30.5f, 0}); p.tick(4.0, &shm, "", &cmd);
+  g.alive.push_back(42); g.inVehicle = 42;
+  g.key = true; acWrite({0, 30.5f, 0}); p.tick(5.0, &shm, "", &cmd);
+  arrive(p, 5.1);
+  CHECK(p.vehicle() == 42);
+  CHECK(g.spawns == 2);
+  acTitle = acBrand = "";
+}
+
+TEST_CASE("the key again on foot next to the car you left: the new one takes its place, not inside it") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350"); g.ground = 29.5f;
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({0, 30, 0}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  g.key = true; acWrite({0, 30, 0}); p.tick(2.0, &shm, "", &cmd);
+  int first = g.inVehicle;
+  g.inVehicle = 0; g.onFoot = true; g.footPos = {3, 0, 30};
+  g.matchKey = true; acWrite({0, 30, 0}); p.tick(3.0, &shm, "", &cmd);
+  CHECK(p.linked());
+  CHECK(g.spawnedModel == "sentinel3");
+  CHECK_FALSE(g.exists(first));
+  // somewhere else meanwhile: it isn't in the way, it stays
+  int second = p.vehicle();
+  g.key = true; acWrite({0, 30, 0}); p.tick(4.0, &shm, "", &cmd);
+  g.inVehicle = 0; g.pos = {15, 0, 30};
+  g.matchKey = true; acWrite({0, 30, 0}); p.tick(5.0, &shm, "", &cmd);
+  CHECK(p.linked());
+  CHECK(g.exists(second));
+  acTitle = acBrand = "";
+}
+
+TEST_CASE("the swapped-in lookalike is only the look too: no weight or top speed of its GTA kind") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350"); g.ground = 29.5f;
+  g.factor = 1.8f; g.cap = 160;
+  acTitle = "BMW M3 E30"; acBrand = "BMW";
+  acWrite({0, 30, 0}); g.key = true; p.tick(1.0, &shm, "", &cmd);
+  g.matchKey = true; acWrite({0, 30, 0}); p.tick(2.0, &shm, "", &cmd);
+  arrive(p, 2.1);
+  REQUIRE(p.linked());
+  for (int i = 0; i < 5; i++) { acWrite({0, 30.5f, 0}); p.tick(2.2 + i * 0.1, &shm, "", &cmd); }
+  CHECK(cmd.massFactor == doctest::Approx(1));
+  CHECK(cmd.speedCapKmh == doctest::Approx(0));
+  acTitle = acBrand = "";
+}
+
 TEST_CASE("F7 shows the match and why") {
   shm = {}; FakeGame g; Puppet p(g, "zr350");
   acTitle = "BMW M3 E30"; acBrand = "BMW";
@@ -2330,6 +2553,36 @@ TEST_CASE("F8 on foot: the road spot taken by a car (traffic) - the car comes at
   g.key = true; p.tick(1.0, &shm, "", &cmd);
   CHECK(std::hypot(g.pos.x - 510, g.pos.y - 600) > 2.5f);  // not on top of it
   CHECK(std::hypot(g.pos.x - 500, g.pos.y - 600) < 10.f);  // still near you
+}
+
+TEST_CASE("F8 on foot standing right where the car would come: it comes next to you, not around you") {
+  // 28 Dec, in GTA: standing on the road's own spot, the Sultan appeared around Trevor
+  for (float off : {0.f, 2.f, -2.f})
+    for (bool taxi : {false, true}) {
+      shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350");
+      g.onFoot = true; g.footPos = {500, 600, 40}; g.footHeading = 0;
+      g.hasNode = true; g.node = {500 + off, 600, 39.6f};
+      if (taxi) g.takenSpot = {500 + kBesideYou, 600, 40};  // a car to your right: then to your left
+      acWrite({0, 30, 0});
+      g.key = true; p.tick(1.0, &shm, "", &cmd);
+      CAPTURE(off); CAPTURE(taxi);
+      float d = std::hypot(g.pos.x - 500, g.pos.y - 600);
+      CHECK(d >= kSpawnClear);
+      CHECK(d < 10.f);
+      if (taxi) CHECK(g.spotFree(g.pos, kSpawnClear));
+      CHECK(cmd.pos[0] == doctest::Approx(g.pos.x));  // the AC car goes there too
+    }
+}
+
+TEST_CASE("F8 on foot 3.5 m from a road spot with a taxi on it: not around you at the road's edge") {
+  shm = {}; cmd = {}; FakeGame g; Puppet p(g, "zr350");
+  g.onFoot = true; g.footPos = {500, 600, 40}; g.footHeading = 0;
+  g.hasNode = true; g.node = {503.5f, 600, 39.6f};
+  g.takenSpot = g.node;
+  acWrite({0, 30, 0});
+  g.key = true; p.tick(1.0, &shm, "", &cmd);
+  CHECK(std::hypot(g.pos.x - 500, g.pos.y - 600) >= kSpawnClear);
+  CHECK(g.spotFree(g.pos, kSpawnClear));
 }
 
 TEST_CASE("a GTA version the memory reading doesn't know: said once, plainly (GTA's own needle until an update)") {

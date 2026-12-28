@@ -3,6 +3,18 @@
 What changed for players, newest first, in plain words (usable for video descriptions).
 The technical details are in the git history.
 
+## 28 December 2026
+- **v0.1.3 is out.** To update: unzip the new download, close both games and run its `setup.bat`. Your settings stay, and
+  the track doesn't have to be built again.
+- **New in v0.1.3: Shift+F8 works in a car too.** It only gave you the GTA car that looks like your AC car
+  when you were on foot. In a car it linked that same car again, so nothing seemed to happen. Now the car Los Setto
+  gave you changes into the lookalike on the spot, also while you're linked; one you took yourself stays, and the
+  lookalike comes next to it. Already in the right car? It says so. Thanks to These_Location4540 for the report.
+- **New in v0.1.3: linking on a slope no longer pushes your car into the road.** Los Setto measured how high your car
+  should stand while it was still dropping onto its wheels. Now it checks again once the car stands still.
+- **New in v0.1.3: F8 on foot no longer puts the car around you.** Standing right where the car comes, it now
+  appears next to you, and linking again next to the car you just left replaces that one.
+
 ## 27 December 2026
 - **Downloaded the wrong file? The setup says so now.** GitHub's green "Code" button gives you the source code, not the
   finished mod. Its setup now tells you that, with the link to the right download, and the page links straight to the zip.

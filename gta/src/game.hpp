@@ -138,6 +138,9 @@ class Game {
   virtual bool setSteerLock(int /*vehicle*/, float /*rad*/) { return false; }
   // The vehicle's model name (e.g. "ZR350"), for settings kept per car; empty if unknown.
   virtual std::string modelName(int /*vehicle*/) { return ""; }
+  // By the name cars are spawned with (not always the name above): this GTA has it / this car is one.
+  virtual bool hasModel(const std::string& /*model*/) { return true; }
+  virtual bool isModel(int /*vehicle*/, const std::string& /*model*/) { return false; }
   // How fast this kind of GTA vehicle should go at most (km/h) when the AC car plays it (trucks, buses); 0 = no limit.
   virtual float speedCapKmh(int /*vehicle*/) { return 0; }  // one line per F9 press, to see why the car got stuck
 };
