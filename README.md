@@ -12,7 +12,7 @@ it, and a GTA script makes the GTA car follow the AC car.
 Free and open source ([MIT](LICENSE)), single player only. **Still work in progress, offered as is:** it works well on
 the PC it was made on, but it's young, so you might find some flaws, and updates come when there's time.
 
-Follow the progress and the roadmap: https://hebe007.github.io/AC-X-GTA-PROGRESS/
+Follow the progress and the roadmap: https://hebe007.github.io/LosSetto/
 
 ## What you get
 - AC physics and force feedback through GTA's whole map, off-road included (dirt, grass, sand)
