@@ -54,18 +54,19 @@ h2{font-size:clamp(30px,4vw,42px);font-weight:900;margin-bottom:8px}
 .card h3{font-size:24px;font-weight:900;margin:10px 0 6px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
 .t-now{background:var(--yel);color:#111}
+.t-test{background:var(--pink);color:#fff}
 .card p{margin:0 0 12px;color:var(--soft)}
 ul.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 ul.chk li{display:flex;gap:10px;align-items:baseline}
 ul.chk li::before{content:"";flex:none;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);transform:translateY(2px)}
 ul.chk li.ok::before{background:var(--pink);border-color:var(--pink)}
 ul.chk li.on::before,.key i.on{background:var(--yel);border-color:var(--yel)}
-ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transparent 50%);border-color:var(--yel)}
+ul.chk li.test::before{background:var(--pink);border-color:var(--pink)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin:-12px 0 22px}
 .key span{display:inline-flex;gap:6px;align-items:center}
 .key i{width:12px;height:12px;border-radius:3px;border:2px solid var(--line)}
 .key i.ok{background:var(--pink);border-color:var(--pink)}
-.key i.test{background:linear-gradient(90deg,var(--yel) 50%,transparent 50%);border-color:var(--yel)}
+.key i.test{background:var(--pink);border-color:var(--pink)}
 .pace{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:26px;background:linear-gradient(90deg,#3a0d45,var(--bg2));border:1px solid var(--line);border-radius:12px;padding:20px 24px}
 .pace svg{width:56px;height:56px}
 .pace p{margin:0}
@@ -169,7 +170,7 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 <div class="key"><span><i class="test"></i>Built, being tested</span><span><i class="on"></i>Being worked on</span><span><i></i>To do</span></div>
 <div class="phases">
 <article class="card">
-<span class="tag t-now">Being tested</span>
+<span class="tag t-test">Being tested</span>
 <h3>Controller support</h3>
 <p>Driving with a gamepad, the way you're used to in GTA.</p>
 <ul class="chk">
