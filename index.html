@@ -113,9 +113,16 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 .fb>div{flex:1 1 320px}
 .fb h3{font-size:24px;font-weight:900;margin:0 0 6px}
 .fb p{margin:0;max-width:46em}
+.fb p a{color:#111;font-weight:600}
 .card{background:linear-gradient(180deg,#1b1430,#140f24);border-color:#342a52;border-radius:14px;padding:24px}
 .card h3{font-size:26px}
 .grp h3{border-bottom-color:#e0218a99}
+.set{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.set b{display:block}
+.set li{color:var(--soft)}
+.set b{color:#fff}
+.more{margin:22px 0 0}
+#settings{scroll-margin-top:12px}
 </style>
 </head>
 <body>
@@ -194,7 +201,7 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 </div>
 <div class="fb">
 <div><h3>Feedback &amp; bug reports</h3>
-<p>Los Setto is still work in progress, so you may find some flaws. Tell me what happened and where, and it goes on the list.</p></div>
+<p>Los Setto is still work in progress, so you may find some flaws. Tell me what happened and where, and it goes on the list. Does something feel off? Have a look at <a href="#settings">the settings</a> first.</p></div>
 <a class="btn dark" href="https://github.com/Hebe007/LosSetto/issues">Report it on GitHub</a>
 </div>
 <div class="pace">
@@ -211,8 +218,8 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 <div class="changes">
 <div class="grp"><h3>Driving &amp; steering</h3><ul>
 <li>Assetto Corsa's physics and force feedback, with any AC car</li>
-<li>GTA's front wheels follow yours evenly, up to full lock</li>
-<li>Measured on every car: a short calibration when you get in</li>
+<li>The front wheels in GTA turn just as far as your car's in Assetto Corsa</li>
+<li>A short calibration for each new car, so its steering matches</li>
 <li>Real fuel use, with GTA's gas stations</li>
 <li>Option: tyres that are always warm</li></ul></div>
 <div class="grp"><h3>Dashboard &amp; view</h3><ul>
@@ -223,9 +230,9 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 <li>Triple screens, with Nvidia Surround</li></ul></div>
 <div class="grp"><h3>Races</h3><ul>
 <li>Starting grid, held until GO, four difficulty levels</li>
-<li>Opponents brake for real corners, watch the traffic and fight for position</li>
+<li>Opponents brake for corners, watch the traffic and fight for position</li>
 <li>Record your own routes, with best times per car</li>
-<li>The minimap follows your route</li>
+<li>Your route as a dotted line on the minimap</li>
 <li>Rewind a few seconds after a crash</li></ul></div>
 <div class="grp"><h3>Police chases</h3><ul>
 <li>Pursuit cars that ram, box you in and keep up with fast cars, off-road too</li>
@@ -238,18 +245,19 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 <div class="grp"><h3>Map &amp; off-road</h3><ul>
 <li>All of Los Santos, tunnels included</li>
 <li>Dirt roads drive like loose gravel, grass and sand have their own feel</li>
-<li>Big jumps land cleanly, bridges no longer drop or kick your car</li>
-<li>Put back on the road after a fall through the map, a roll or a mountainside</li></ul></div>
+<li>Jumps, bridges and mountain roads, or straight across the hills</li>
+<li>Upside down or stuck? The car is put back on its wheels, or press F9 yourself</li></ul></div>
 <div class="grp"><h3>Crashes &amp; traffic</h3><ul>
-<li>T-bones spin you, head-ons and trucks hit like they should</li>
-<li>Scraping past cars: no speed boost, no wild spins</li>
-<li>Pushing cars feels right, fences give way</li>
-<li>Your GTA car takes dents and broken glass, and GTA's shops repair it</li></ul></div>
+<li>Drive among GTA's own traffic and pedestrians, from empty roads to busy streets</li>
+<li>Crashes count the weight and speed of both cars: a truck hits a lot harder than a small car</li>
+<li>A hit in the side spins you round, scraping along a car slows you down</li>
+<li>Push cars out of your way, or drive straight through a fence</li>
+<li>Your car gets dents and broken glass, and GTA's shops repair it</li></ul></div>
 <div class="grp"><h3>Cars &amp; settings</h3><ul>
 <li>A GTA car that looks like your AC car (Shift+F8), or pick any other</li>
-<li>Vans, trucks, buses and trains with real weight</li>
+<li>Vans, trucks, buses and trains with their own weight and top speed</li>
 <li>Get out and drive the empty car from Assetto Corsa</li>
-<li>Settings menu (F6) while you drive, and every key can be changed</li></ul></div>
+<li>Change <a href="#settings">the settings</a> while you drive (F6), and pick your own keys</li></ul></div>
 <div class="grp"><h3>Download &amp; setup</h3><ul>
 <li>Free and open source: use it, change it and share it, with credit</li>
 <li>An installer and an uninstaller, for Steam, Epic and Rockstar copies</li>
@@ -283,7 +291,51 @@ ul.chk li.test::before{background:linear-gradient(90deg,var(--yel) 50%,transpare
 </div>
 </section>
 
-<section class="band">
+<section class="band" id="settings">
+<div class="wrap">
+<h2>How the settings work</h2>
+<p class="sub">Two games run at the same time, so there are three places to change things. If something feels off, it's often just one setting.</p>
+<div class="phases">
+<article class="card">
+<span class="tag t-now">The world around you</span>
+<h3>Los Setto</h3>
+<p>Press F6 in GTA. Changes work at once and are saved.</p>
+<ul class="set">
+<li><b>Traffic and pedestrians</b>From empty roads to GTA's normal amount.</li>
+<li><b>Hit strength and spin from hits</b>How hard a crash pushes you and turns you round. Lower is more forgiving.</li>
+<li><b>Vehicle weight and top speed</b>On: a truck is heavy and slow. Off: it drives like the car you picked in Assetto Corsa.</li>
+<li><b>Speed effects and first-person view</b>Blur, road shake and a wider view as you go faster. You can turn them down or off.</li>
+<li><b>Warm tyres</b>Your tyres stay at their best temperature, instead of cooling down on a calm drive.</li>
+</ul>
+</article>
+<article class="card">
+<span class="tag t-now">How the car drives</span>
+<h3>Assetto Corsa</h3>
+<p>Set these in Content Manager, like you would for Assetto Corsa itself.</p>
+<ul class="set">
+<li><b>Your car</b>The handling comes from the Assetto Corsa car you pick, not from the GTA car you see.</li>
+<li><b>Wheel and force feedback</b>Steering too heavy, too light or too quick? That's set here, not in GTA.</li>
+<li><b>Driving aids</b>ABS, traction control and automatic gears work the way you set them here.</li>
+<li><b>Fuel rate</b>Above 0, your car uses fuel and GTA's gas stations matter.</li>
+</ul>
+</article>
+<article class="card">
+<span class="tag t-now">Sound and smoothness</span>
+<h3>Behind the scenes</h3>
+<p>Assetto Corsa runs behind GTA, so it has to stay awake there. The first two are in Content Manager, under Custom Shaders Patch.</p>
+<ul class="set">
+<li><b>No car sound?</b>Set "Silence audio" to "Never", and restart Assetto Corsa.</li>
+<li><b>Car not smooth?</b>Set "Idle in background" to "Disabled", and restart Assetto Corsa.</li>
+<li><b>Low frame rate?</b>Both games share your PC, so try lower graphics in GTA first.</li>
+<li><b>No blur at speed?</b>It needs GTA's own Motion Blur setting above 0.</li>
+</ul>
+</article>
+</div>
+<p class="more"><a href="https://github.com/Hebe007/LosSetto/blob/main/docs/install.md#f6-settings-menu">Every setting, explained in the guide</a></p>
+</div>
+</section>
+
+<section class="band alt">
 <div class="wrap foot">
 <p>Updates and new videos: <a href="https://www.youtube.com/@hebe_007">@hebe_007 on YouTube</a> and <a href="https://www.reddit.com/user/Hebe007/">u/Hebe007 on Reddit</a>.</p>
 <p>Single-player / offline only.</p>
