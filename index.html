@@ -78,7 +78,7 @@ ul.chk li.test::before{background:var(--pink);border-color:var(--pink)}
 .grp li::marker{color:var(--pink)}
 .foot{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;justify-content:space-between}
 .foot p{margin:0;color:var(--soft)}
-@media(max-width:900px){.phases,.changes{grid-template-columns:repeat(2,minmax(0,1fr))}.phases .card:last-child{grid-column:1/-1}}
+@media(max-width:900px){.phases,.changes{grid-template-columns:repeat(2,minmax(0,1fr))}.phases .card:nth-child(3){grid-column:1/-1}}
 @media(max-width:640px){
 .phases,.changes{grid-template-columns:minmax(0,1fr)}
 .title{padding-bottom:90px}
@@ -117,6 +117,8 @@ ul.chk li.test::before{background:var(--pink);border-color:var(--pink)}
 .fb p a{color:#111;font-weight:600}
 .card{background:linear-gradient(180deg,#1b1430,#140f24);border-color:#342a52;border-radius:14px;padding:24px}
 .card h3{font-size:26px}
+.phases .wide{grid-column:1/-1}
+@media(min-width:760px){.wide .chk{grid-template-columns:1fr 1fr;column-gap:32px}}
 .grp h3{border-bottom-color:#e0218a99}
 .set{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .set b{display:block}
@@ -148,7 +150,7 @@ ul.chk li.test::before{background:var(--pink);border-color:var(--pink)}
 <p class="lead">Assetto Corsa's driving physics and force feedback, in GTA V's Los Santos. This page shows what I'm working on and what's already in it.</p>
 <p class="lead"><strong>Out now, free and open source.</strong></p>
 <p class="btns"><a class="btn" href="https://github.com/Hebe007/LosSetto">Download</a><a class="btn line" href="https://github.com/Hebe007/LosSetto/blob/main/docs/install.md">Setup guide</a><a class="btn line" href="https://youtu.be/q6FHM78VGe8">Trailer</a></p>
-<span class="upd">Last updated 30 December 2026</span>
+<span class="upd">Last updated 31 December 2026</span>
 </div>
 <div class="road" role="list" aria-label="Roadmap">
 <div class="stops">
@@ -197,6 +199,21 @@ ul.chk li.test::before{background:var(--pink);border-color:var(--pink)}
 <li class="on">Finding out what works best</li>
 <li>VR working in first person</li>
 <li>Comfort and performance tuning</li>
+</ul>
+</article>
+<article class="card wide">
+<span class="tag t-test">Being tested</span>
+<h3>Small fixes</h3>
+<p>Smaller things in normal driving that I ran into or that you reported.</p>
+<ul class="chk">
+<li class="test">Start a race while standing next to your car, and you're put in it</li>
+<li class="test">Jumping under a bridge no longer puts you back on the road</li>
+<li class="test">The car settles better after a landing off a sharp edge</li>
+<li class="test">A wheel that folds flat under the car is repaired by itself</li>
+<li class="test">In first person, your character stays out of view after a hard landing</li>
+<li>The steering wheel in the car turning as far as your own</li>
+<li>An invisible obstacle on a road at the docks</li>
+<li>The slight shaking some of you see in third person</li>
 </ul>
 </article>
 </div>
